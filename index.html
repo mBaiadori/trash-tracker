@@ -77,16 +77,108 @@
       gap: 10px;
     }
 
-    label {
+    label,
+    .field-label {
       font-size: 0.82rem;
       font-weight: 600;
       color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mode-fieldset {
+      border: 0;
+      margin: 0;
+      padding: 0;
+      min-width: 0;
+    }
+
+    .mode-fieldset legend {
+      padding: 0;
+      margin-bottom: 6px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 4px;
+      background: var(--chip-bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+    }
+
+    .seg-option {
+      position: relative;
+      display: block;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .seg-option input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      pointer-events: none;
+    }
+
+    .seg-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 7px 6px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      font-size: 0.8rem;
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--muted);
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .seg-option:hover .seg-label {
+      color: var(--text);
+    }
+
+    .seg-option input[type="radio"]:checked + .seg-label {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .seg-option input[type="radio"]:focus-visible + .seg-label {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .auto-badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      padding: 3px 5px;
+      border-radius: 4px;
+      background: var(--chip-bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .mode-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin: 6px 0 0;
+      line-height: 1.35;
     }
 
     input[type="text"],
     input[type="date"],
-    input[type="number"],
-    select {
+    input[type="number"] {
       width: 100%;
       padding: 9px 11px;
       font: inherit;
@@ -99,8 +191,7 @@
       transition: border-color 0.15s ease;
     }
 
-    input:focus,
-    select:focus {
+    input:focus {
       border-color: var(--accent);
     }
 
@@ -582,15 +673,24 @@
         <input id="sheet-title" type="text" placeholder="Ex.: Escala do Lixo" maxlength="80">
       </div>
 
-      <div class="field">
-        <label for="distribution-mode">Distribuição em 1 folha</label>
-        <select id="distribution-mode">
-          <option value="auto-end">Auto: ajustar data final (ciclo igual em 1 folha)</option>
-          <option value="auto-interval">Auto: ajustar intervalo (caber entre datas)</option>
-          <option value="manual">Manual</option>
-        </select>
-        <p id="mode-note" class="hint" hidden></p>
-      </div>
+      <fieldset class="mode-fieldset">
+        <legend class="field-label">Distribuição</legend>
+        <div class="segmented" role="radiogroup" aria-label="Modo de distribuição">
+          <label class="seg-option">
+            <input type="radio" name="distribution-mode" value="auto-end">
+            <span class="seg-label">Ajustar fim</span>
+          </label>
+          <label class="seg-option">
+            <input type="radio" name="distribution-mode" value="auto-interval">
+            <span class="seg-label">Ajustar dias</span>
+          </label>
+          <label class="seg-option">
+            <input type="radio" name="distribution-mode" value="manual">
+            <span class="seg-label">Manual</span>
+          </label>
+        </div>
+        <p id="mode-note" class="mode-note"></p>
+      </fieldset>
 
       <div class="field-row">
         <div class="field">
@@ -598,13 +698,13 @@
           <input id="start-date" type="date">
         </div>
         <div class="field">
-          <label for="end-date">Data final</label>
+          <label for="end-date">Data final <span id="end-auto-badge" class="auto-badge" hidden>Auto</span></label>
           <input id="end-date" type="date">
         </div>
       </div>
 
       <div class="field">
-        <label for="interval-days">Rotacionar a cada (dias)</label>
+        <label for="interval-days">Rotacionar a cada (dias) <span id="interval-auto-badge" class="auto-badge" hidden>Auto</span></label>
         <input id="interval-days" type="number" min="1" max="365" step="1" value="1">
       </div>
 
@@ -895,8 +995,10 @@
 
     const els = {
       titleInput: document.getElementById("sheet-title"),
-      modeSelect: document.getElementById("distribution-mode"),
+      modeRadios: Array.from(document.querySelectorAll('input[name="distribution-mode"]')),
       modeNote: document.getElementById("mode-note"),
+      endAutoBadge: document.getElementById("end-auto-badge"),
+      intervalAutoBadge: document.getElementById("interval-auto-badge"),
       startInput: document.getElementById("start-date"),
       endInput: document.getElementById("end-date"),
       intervalInput: document.getElementById("interval-days"),
@@ -955,15 +1057,23 @@
 
       const resolved = resolveScheduleConfig(state);
 
-      els.endInput.disabled = state.mode === "auto-end";
-      els.intervalInput.disabled = state.mode === "auto-interval";
-      els.endInput.value = state.mode === "auto-end" ? resolved.endDate : state.endDate;
-      els.intervalInput.value =
-        state.mode === "auto-interval"
-          ? String(resolved.intervalDays)
-          : String(state.intervalDays);
-      els.modeNote.textContent = resolved.note;
-      els.modeNote.hidden = !resolved.note;
+      const MODE_DESCRIPTIONS = {
+        "auto-end": "Enche 1 folha com turnos iguais calculando a data final.",
+        "auto-interval": "Ajusta o intervalo para caber em 1 folha entre as datas.",
+        manual: "Controle livre de datas e intervalo (pode gerar mais de 1 folha).",
+      };
+      const isAutoEnd = state.mode === "auto-end";
+      const isAutoInterval = state.mode === "auto-interval";
+
+      els.endInput.disabled = isAutoEnd;
+      els.intervalInput.disabled = isAutoInterval;
+      els.endAutoBadge.hidden = !isAutoEnd;
+      els.intervalAutoBadge.hidden = !isAutoInterval;
+      els.endInput.value = isAutoEnd ? resolved.endDate : state.endDate;
+      els.intervalInput.value = isAutoInterval
+        ? String(resolved.intervalDays)
+        : String(state.intervalDays);
+      els.modeNote.textContent = resolved.note || MODE_DESCRIPTIONS[state.mode] || "";
 
       const start = parseLocalDate(resolved.startDate);
       const end = parseLocalDate(resolved.endDate);
@@ -1102,7 +1212,9 @@
     }
 
     els.titleInput.value = state.title;
-    els.modeSelect.value = state.mode;
+    els.modeRadios.forEach((radio) => {
+      radio.checked = radio.value === state.mode;
+    });
     els.startInput.value = state.startDate;
     els.endInput.value = state.endDate;
     els.intervalInput.value = String(state.intervalDays);
@@ -1113,10 +1225,13 @@
       renderSchedule();
     });
 
-    els.modeSelect.addEventListener("change", () => {
-      state.mode = els.modeSelect.value;
-      saveState();
-      renderSchedule();
+    els.modeRadios.forEach((radio) => {
+      radio.addEventListener("change", () => {
+        if (!radio.checked) return;
+        state.mode = radio.value;
+        saveState();
+        renderSchedule();
+      });
     });
 
     els.startInput.addEventListener("input", () => {
