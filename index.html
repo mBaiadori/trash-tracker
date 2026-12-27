@@ -85,7 +85,8 @@
 
     input[type="text"],
     input[type="date"],
-    input[type="number"] {
+    input[type="number"],
+    select {
       width: 100%;
       padding: 9px 11px;
       font: inherit;
@@ -98,8 +99,15 @@
       transition: border-color 0.15s ease;
     }
 
-    input:focus {
+    input:focus,
+    select:focus {
       border-color: var(--accent);
+    }
+
+    input:disabled {
+      background: var(--chip-bg);
+      color: var(--muted);
+      cursor: not-allowed;
     }
 
     .add-row {
@@ -328,6 +336,7 @@
 
     .schedule-table {
       width: 100%;
+      table-layout: fixed;
       border-collapse: collapse;
       font-size: 0.96rem;
       line-height: 1.3;
@@ -365,30 +374,30 @@
     }
 
     .col-name {
-      width: auto;
+      width: 48%;
       font-weight: 500;
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word;
     }
 
     .col-date {
-      width: 1%;
+      width: 34%;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
       padding-left: 8px;
-      padding-right: 8px;
+      padding-right: 4px;
     }
 
     .weekday {
       color: #000;
-      margin-left: 5px;
+      margin-left: 6px;
       font-size: 0.88em;
     }
 
     .col-check {
-      width: 1%;
+      width: 18%;
       text-align: center;
       white-space: nowrap;
-      padding-left: 6px;
+      padding-left: 4px;
       padding-right: 4px;
     }
 
@@ -573,6 +582,16 @@
         <input id="sheet-title" type="text" placeholder="Ex.: Escala do Lixo" maxlength="80">
       </div>
 
+      <div class="field">
+        <label for="distribution-mode">Distribuição em 1 folha</label>
+        <select id="distribution-mode">
+          <option value="auto-end">Auto: ajustar data final (ciclo igual em 1 folha)</option>
+          <option value="auto-interval">Auto: ajustar intervalo (caber entre datas)</option>
+          <option value="manual">Manual</option>
+        </select>
+        <p id="mode-note" class="hint" hidden></p>
+      </div>
+
       <div class="field-row">
         <div class="field">
           <label for="start-date">Data inicial</label>
@@ -631,6 +650,8 @@
     const STORAGE_KEY = "trash-tracker:v1";
     const MAX_ROWS = 500;
     const ROWS_PER_PAGE = 48;
+    const VALID_MODES = ["auto-end", "auto-interval", "manual"];
+    const MS_PER_DAY = 86400000;
     const weekdayFormatter = new Intl.DateTimeFormat("pt-BR", { weekday: "short" });
 
     function parseLocalDate(isoDate) {
@@ -669,7 +690,116 @@
       return weekdayFormatter.format(date).replace(/\.$/, "").toLowerCase();
     }
 
-    function generateSchedule({ names, startDate, endDate, intervalDays }) {
+    function addDays(date, days) {
+      const next = new Date(date.getTime());
+      next.setDate(next.getDate() + days);
+      return next;
+    }
+
+    function daysBetween(start, end) {
+      return Math.round((end.getTime() - start.getTime()) / MS_PER_DAY);
+    }
+
+    function resolveScheduleConfig(config) {
+      const mode = VALID_MODES.includes(config.mode) ? config.mode : "manual";
+      const start = parseLocalDate(config.startDate);
+      const end = parseLocalDate(config.endDate);
+      const step = Number(config.intervalDays);
+      const count = config.names.length;
+
+      if (mode === "manual") {
+        return {
+          mode,
+          startDate: config.startDate,
+          endDate: config.endDate,
+          intervalDays: config.intervalDays,
+          allowLargeStep: false,
+          note: "",
+          error: null,
+        };
+      }
+
+      if (mode === "auto-end") {
+        if (!start) {
+          return { mode, startDate: config.startDate, endDate: "", intervalDays: config.intervalDays, allowLargeStep: false, note: "", error: "Informe uma data inicial válida." };
+        }
+        if (!Number.isInteger(step) || step < 1 || step > 365) {
+          return { mode, startDate: config.startDate, endDate: "", intervalDays: config.intervalDays, allowLargeStep: false, note: "", error: "O intervalo deve ser um número inteiro entre 1 e 365 dias." };
+        }
+        if (count === 0) {
+          return { mode, startDate: config.startDate, endDate: "", intervalDays: config.intervalDays, allowLargeStep: false, note: "Adicione pelo menos um nome para calcular a data final.", error: null };
+        }
+        if (count > ROWS_PER_PAGE) {
+          return { mode, startDate: config.startDate, endDate: "", intervalDays: config.intervalDays, allowLargeStep: false, note: "", error: `Para caber em 1 folha com turnos iguais, use no máximo ${ROWS_PER_PAGE} nomes.` };
+        }
+        const cycles = Math.floor(ROWS_PER_PAGE / count);
+        const totalRows = cycles * count;
+        const computedEnd = addDays(start, (totalRows - 1) * step);
+        const occurrencesLabel = totalRows === 1 ? "ocorrência" : "ocorrências";
+        const turnsLabel = cycles === 1 ? "vez" : "vezes";
+        return {
+          mode,
+          startDate: config.startDate,
+          endDate: toIsoDate(computedEnd),
+          intervalDays: step,
+          allowLargeStep: false,
+          note: `${totalRows} ${occurrencesLabel} (${cycles} ${turnsLabel} por pessoa) · data final ajustada para ${formatFullDate(computedEnd)}.`,
+          error: null,
+        };
+      }
+
+      // mode === "auto-interval"
+      if (!start || !end) {
+        return { mode, startDate: config.startDate, endDate: config.endDate, intervalDays: "", allowLargeStep: true, note: "", error: "Informe uma data inicial e uma data final válidas." };
+      }
+      if (end < start) {
+        return { mode, startDate: config.startDate, endDate: config.endDate, intervalDays: "", allowLargeStep: true, note: "", error: "A data final deve ser igual ou posterior à data inicial." };
+      }
+      if (count === 0) {
+        return { mode, startDate: config.startDate, endDate: config.endDate, intervalDays: "", allowLargeStep: true, note: "Adicione pelo menos um nome para calcular o intervalo.", error: null };
+      }
+      if (count > ROWS_PER_PAGE) {
+        return { mode, startDate: config.startDate, endDate: config.endDate, intervalDays: "", allowLargeStep: true, note: "", error: `Para caber em 1 folha com turnos iguais, use no máximo ${ROWS_PER_PAGE} nomes.` };
+      }
+
+      const spanDays = daysBetween(start, end);
+      const computedStep = Math.max(1, Math.floor(spanDays / ROWS_PER_PAGE) + 1);
+      const rawCount = Math.floor(spanDays / computedStep) + 1;
+      const cycles = Math.floor(rawCount / count);
+
+      if (cycles < 1) {
+        return {
+          mode,
+          startDate: config.startDate,
+          endDate: config.endDate,
+          intervalDays: computedStep,
+          allowLargeStep: true,
+          note: "",
+          error: "Com esse período e quantidade de nomes, não é possível fechar 1 ciclo igual em 1 folha. Aumente a data final ou reduza os nomes.",
+        };
+      }
+
+      const totalRows = cycles * count;
+      const computedEnd = addDays(start, (totalRows - 1) * computedStep);
+      const freqLabel = computedStep === 1 ? "todo dia" : `a cada ${computedStep} dias`;
+      const occurrencesLabel = totalRows === 1 ? "ocorrência" : "ocorrências";
+      const turnsLabel = cycles === 1 ? "vez" : "vezes";
+      const trimmedNote = computedEnd < end
+        ? ` Encerra em ${formatFullDate(computedEnd)} para fechar ciclo igual.`
+        : "";
+
+      return {
+        mode,
+        startDate: config.startDate,
+        endDate: toIsoDate(computedEnd),
+        intervalDays: computedStep,
+        allowLargeStep: true,
+        note: `Intervalo: ${freqLabel} · ${totalRows} ${occurrencesLabel} (${cycles} ${turnsLabel} por pessoa).${trimmedNote}`,
+        error: null,
+      };
+    }
+
+    function generateSchedule({ names, startDate, endDate, intervalDays, allowLargeStep = false }) {
       const start = parseLocalDate(startDate);
       const end = parseLocalDate(endDate);
       const step = Number(intervalDays);
@@ -680,7 +810,7 @@
       if (end < start) {
         return { error: "A data final deve ser igual ou posterior à data inicial.", rows: [], counts: [] };
       }
-      if (!Number.isInteger(step) || step < 1 || step > 365) {
+      if (!Number.isInteger(step) || step < 1 || (!allowLargeStep && step > 365)) {
         return { error: "O intervalo deve ser um número inteiro entre 1 e 365 dias.", rows: [], counts: [] };
       }
       if (!names.length) {
@@ -720,6 +850,7 @@
       end.setDate(end.getDate() + 29);
       return {
         title: "Escala do Lixo",
+        mode: "auto-end",
         startDate: toIsoDate(today),
         endDate: toIsoDate(end),
         intervalDays: 2,
@@ -736,6 +867,7 @@
         if (!parsed || typeof parsed !== "object") return fallback;
         return {
           title: typeof parsed.title === "string" ? parsed.title : fallback.title,
+          mode: VALID_MODES.includes(parsed.mode) ? parsed.mode : "manual",
           startDate: parseLocalDate(parsed.startDate) ? parsed.startDate : fallback.startDate,
           endDate: parseLocalDate(parsed.endDate) ? parsed.endDate : fallback.endDate,
           intervalDays:
@@ -763,6 +895,8 @@
 
     const els = {
       titleInput: document.getElementById("sheet-title"),
+      modeSelect: document.getElementById("distribution-mode"),
+      modeNote: document.getElementById("mode-note"),
       startInput: document.getElementById("start-date"),
       endInput: document.getElementById("end-date"),
       intervalInput: document.getElementById("interval-days"),
@@ -819,18 +953,39 @@
       els.previewTitle.textContent = displayTitle;
       document.title = displayTitle;
 
-      const start = parseLocalDate(state.startDate);
-      const end = parseLocalDate(state.endDate);
-      const step = Number(state.intervalDays);
+      const resolved = resolveScheduleConfig(state);
 
-      if (start && end && end >= start && Number.isInteger(step) && step >= 1) {
+      els.endInput.disabled = state.mode === "auto-end";
+      els.intervalInput.disabled = state.mode === "auto-interval";
+      els.endInput.value = state.mode === "auto-end" ? resolved.endDate : state.endDate;
+      els.intervalInput.value =
+        state.mode === "auto-interval"
+          ? String(resolved.intervalDays)
+          : String(state.intervalDays);
+      els.modeNote.textContent = resolved.note;
+      els.modeNote.hidden = !resolved.note;
+
+      const start = parseLocalDate(resolved.startDate);
+      const end = parseLocalDate(resolved.endDate);
+      const step = Number(resolved.intervalDays);
+
+      if (!resolved.error && start && end && end >= start && Number.isInteger(step) && step >= 1) {
         const freq = step === 1 ? "todos os dias" : `a cada ${step} dias`;
         els.previewMeta.textContent = `${formatFullDate(start)} a ${formatFullDate(end)} · ${freq}`;
       } else {
         els.previewMeta.textContent = "";
       }
 
-      const { error, rows, counts } = generateSchedule(state);
+      const generated = resolved.error
+        ? { error: resolved.error, rows: [], counts: [] }
+        : generateSchedule({
+            names: state.names,
+            startDate: resolved.startDate,
+            endDate: resolved.endDate,
+            intervalDays: resolved.intervalDays,
+            allowLargeStep: resolved.allowLargeStep,
+          });
+      const { error, rows, counts } = generated;
 
       els.scheduleError.textContent = error || "";
       els.scheduleError.hidden = !error;
@@ -947,12 +1102,19 @@
     }
 
     els.titleInput.value = state.title;
+    els.modeSelect.value = state.mode;
     els.startInput.value = state.startDate;
     els.endInput.value = state.endDate;
     els.intervalInput.value = String(state.intervalDays);
 
     els.titleInput.addEventListener("input", () => {
       state.title = els.titleInput.value;
+      saveState();
+      renderSchedule();
+    });
+
+    els.modeSelect.addEventListener("change", () => {
+      state.mode = els.modeSelect.value;
       saveState();
       renderSchedule();
     });
