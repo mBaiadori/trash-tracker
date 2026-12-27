@@ -82,6 +82,26 @@
       font-size: 0.82rem;
       font-weight: 600;
       color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .field.is-disabled label {
+      color: var(--muted);
+    }
+
+    .auto-badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      padding: 3px 5px;
+      border-radius: 4px;
+      background: var(--chip-bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
     }
 
     .mode-fieldset {
@@ -196,6 +216,16 @@
 
     input:focus {
       border-color: var(--accent);
+    }
+
+    input:disabled {
+      opacity: 1;
+      -webkit-text-fill-color: var(--muted);
+      background: var(--chip-bg);
+      color: var(--muted);
+      border-style: dashed;
+      border-color: var(--border);
+      cursor: not-allowed;
     }
 
     .add-row {
@@ -494,6 +524,18 @@
       padding-right: 4px;
     }
 
+    .schedule-columns.single .col-name {
+      width: 52%;
+    }
+
+    .schedule-columns.single .col-date {
+      width: 32%;
+    }
+
+    .schedule-columns.single .col-check {
+      width: 16%;
+    }
+
     .schedule-table td.col-check {
       padding-top: 3px;
       padding-bottom: 3px;
@@ -700,8 +742,8 @@
           <input id="turns-per-person" type="number" min="1" max="500" step="1">
         </div>
 
-        <div id="end-field" class="field" hidden>
-          <label for="end-date">Data final</label>
+        <div id="end-field" class="field">
+          <label for="end-date">Data final <span id="end-auto-badge" class="auto-badge" hidden>Auto</span></label>
           <input id="end-date" type="date">
         </div>
 
@@ -719,6 +761,20 @@
         <ul id="names-list" class="names-list" aria-label="Lista de nomes"></ul>
         <p id="names-empty" class="hint">Nenhum nome adicionado ainda.</p>
       </div>
+
+      <fieldset class="mode-fieldset">
+        <legend class="field-label">Colunas na folha</legend>
+        <div class="segmented" role="radiogroup" aria-label="Colunas na impressão">
+          <label class="seg-option">
+            <input type="radio" name="sheet-columns" value="1">
+            <span class="seg-label">1 coluna</span>
+          </label>
+          <label class="seg-option">
+            <input type="radio" name="sheet-columns" value="2">
+            <span class="seg-label">2 colunas</span>
+          </label>
+        </div>
+      </fieldset>
 
       <p id="schedule-error" class="error" hidden></p>
 
@@ -748,9 +804,17 @@
   <script>
     const STORAGE_KEY = "trash-tracker:v1";
     const MAX_ROWS = 500;
-    const ROWS_PER_PAGE = 48;
-    const DENSE_PAGE_THRESHOLD = 32;
+    const ROWS_PER_COLUMN = 24;
+    const DENSE_ROWS_PER_COLUMN = 16;
     const weekdayFormatter = new Intl.DateTimeFormat("pt-BR", { weekday: "short" });
+
+    function getRowsPerPage(columns) {
+      return (columns === 1 ? 1 : 2) * ROWS_PER_COLUMN;
+    }
+
+    function getDenseThreshold(columns) {
+      return (columns === 1 ? 1 : 2) * DENSE_ROWS_PER_COLUMN;
+    }
 
     function parseLocalDate(isoDate) {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate || "")) return null;
@@ -812,7 +876,8 @@
 
       let end = null;
       let fitTurns = null;
-      let maxTurnsOneSheet = count > 0 ? Math.floor(ROWS_PER_PAGE / count) : 0;
+      const rowsPerPage = getRowsPerPage(cfg.columns);
+      let maxTurnsOneSheet = count > 0 ? Math.floor(rowsPerPage / count) : 0;
 
       if (cfg.mode === "turns") {
         const turns = Number(cfg.turnsPerPerson);
@@ -882,7 +947,7 @@
         cursor.setDate(cursor.getDate() + step);
       }
 
-      const pages = Math.ceil(rows.length / ROWS_PER_PAGE);
+      const pages = Math.ceil(rows.length / rowsPerPage);
       const occLabel = plural(rows.length, "ocorrência", "ocorrências");
       const pageLabel = plural(pages, "folha", "folhas");
       const note = cfg.mode === "turns"
@@ -899,6 +964,7 @@
       return {
         title: "Escala do Lixo",
         mode: "turns",
+        columns: 2,
         startDate: toIsoDate(today),
         endDate: toIsoDate(addDays(today, 29)),
         intervalDays: 2,
@@ -921,9 +987,11 @@
         if (!parsed || typeof parsed !== "object") return fallback;
         const interval = Number(parsed.intervalDays);
         const turns = Number(parsed.turnsPerPerson);
+        const columns = Number(parsed.columns);
         return {
           title: typeof parsed.title === "string" ? parsed.title : fallback.title,
           mode: normalizeMode(parsed.mode),
+          columns: columns === 1 || columns === 2 ? columns : fallback.columns,
           startDate: parseLocalDate(parsed.startDate) ? parsed.startDate : fallback.startDate,
           endDate: parseLocalDate(parsed.endDate) ? parsed.endDate : fallback.endDate,
           intervalDays: Number.isInteger(interval) && interval >= 1 && interval <= 365 ? interval : fallback.intervalDays,
@@ -953,9 +1021,11 @@
       startInput: document.getElementById("start-date"),
       intervalInput: document.getElementById("interval-days"),
       modeRadios: Array.from(document.querySelectorAll('input[name="end-mode"]')),
+      columnRadios: Array.from(document.querySelectorAll('input[name="sheet-columns"]')),
       turnsField: document.getElementById("turns-field"),
       turnsInput: document.getElementById("turns-per-person"),
       endField: document.getElementById("end-field"),
+      endAutoBadge: document.getElementById("end-auto-badge"),
       endInput: document.getElementById("end-date"),
       modeNote: document.getElementById("mode-note"),
       fitSheetBtn: document.getElementById("fit-sheet-btn"),
@@ -1063,10 +1133,14 @@
 
       const byTurns = state.mode === "turns";
       els.turnsField.hidden = !byTurns;
-      els.endField.hidden = byTurns;
+      els.endField.hidden = false;
+      els.endInput.disabled = byTurns;
+      els.endField.classList.toggle("is-disabled", byTurns);
+      els.endAutoBadge.hidden = !byTurns;
 
       const result = buildSchedule(state);
       const { error, rows, counts, note, fitTurns, start, end, step, pages } = result;
+      els.endInput.value = byTurns ? (end ? toIsoDate(end) : "") : state.endDate;
 
       if (!error && start && end) {
         const freq = step === 1 ? "todos os dias" : `a cada ${step} dias`;
@@ -1106,13 +1180,16 @@
         return;
       }
 
-      for (let offset = 0; offset < rows.length; offset += ROWS_PER_PAGE) {
-        const chunk = rows.slice(offset, offset + ROWS_PER_PAGE);
+      const rowsPerPage = getRowsPerPage(state.columns);
+      const denseThreshold = getDenseThreshold(state.columns);
+
+      for (let offset = 0; offset < rows.length; offset += rowsPerPage) {
+        const chunk = rows.slice(offset, offset + rowsPerPage);
         const page = document.createElement("div");
-        page.className = chunk.length > DENSE_PAGE_THRESHOLD ? "schedule-page dense" : "schedule-page";
+        page.className = chunk.length > denseThreshold ? "schedule-page dense" : "schedule-page";
 
         const columns = document.createElement("div");
-        const isSingle = chunk.length === 1;
+        const isSingle = state.columns === 1 || chunk.length === 1;
         columns.className = isSingle ? "schedule-columns single" : "schedule-columns";
 
         const colGroups = isSingle
@@ -1161,6 +1238,9 @@
     els.modeRadios.forEach((radio) => {
       radio.checked = radio.value === state.mode;
     });
+    els.columnRadios.forEach((radio) => {
+      radio.checked = Number(radio.value) === state.columns;
+    });
 
     els.titleInput.addEventListener("input", () => {
       state.title = els.titleInput.value;
@@ -1184,6 +1264,15 @@
       radio.addEventListener("change", () => {
         if (!radio.checked) return;
         state.mode = radio.value;
+        saveState();
+        renderSchedule();
+      });
+    });
+
+    els.columnRadios.forEach((radio) => {
+      radio.addEventListener("change", () => {
+        if (!radio.checked) return;
+        state.columns = Number(radio.value) === 1 ? 1 : 2;
         saveState();
         renderSchedule();
       });
