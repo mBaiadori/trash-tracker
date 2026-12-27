@@ -11,7 +11,6 @@
       --text: #111827;
       --muted: #6b7280;
       --border: #d1d5db;
-      --border-strong: #111827;
       --accent: #1f2937;
       --accent-hover: #000000;
       --danger: #b91c1c;
@@ -37,7 +36,7 @@
       margin: 0 auto;
       padding: 24px 16px 40px;
       display: grid;
-      grid-template-columns: 360px 1fr;
+      grid-template-columns: 350px 1fr;
       gap: 24px;
       align-items: start;
     }
@@ -49,7 +48,7 @@
       padding: 20px;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
     }
 
     .panel h1 {
@@ -61,7 +60,7 @@
 
     .panel-subtitle {
       margin: 4px 0 0;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--muted);
     }
 
@@ -78,19 +77,11 @@
       align-items: end;
     }
 
-    .field.is-disabled label {
-      color: var(--muted);
-    }
-
     label,
     .field-label {
       font-size: 0.82rem;
       font-weight: 600;
       color: var(--text);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-height: 18px;
     }
 
     .mode-fieldset {
@@ -98,6 +89,9 @@
       margin: 0;
       padding: 0;
       min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
     .mode-fieldset legend {
@@ -107,7 +101,7 @@
 
     .segmented {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: 1fr 1fr;
       gap: 4px;
       padding: 4px;
       background: var(--chip-bg);
@@ -139,7 +133,7 @@
       padding: 7px 6px;
       border-radius: 6px;
       border: 1px solid transparent;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 600;
       line-height: 1.2;
       color: var(--muted);
@@ -162,28 +156,15 @@
       outline-offset: 1px;
     }
 
-    .auto-badge {
-      font-size: 0.65rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      line-height: 1;
-      padding: 3px 5px;
-      border-radius: 4px;
-      background: var(--chip-bg);
-      border: 1px solid var(--border);
-      color: var(--muted);
-    }
-
     .mode-note {
       font-size: 0.78rem;
       color: var(--muted);
-      margin: 6px 0 0;
+      margin: 0;
       line-height: 1.35;
     }
 
     .fit-sheet-btn {
-      margin-top: 6px;
+      align-self: flex-start;
       padding: 5px 10px;
       font-size: 0.78rem;
       font-weight: 600;
@@ -217,16 +198,6 @@
       border-color: var(--accent);
     }
 
-    input:disabled {
-      opacity: 1;
-      -webkit-text-fill-color: var(--muted);
-      background: var(--chip-bg);
-      color: var(--muted);
-      border-style: dashed;
-      border-color: var(--border);
-      cursor: not-allowed;
-    }
-
     .add-row {
       display: flex;
       gap: 8px;
@@ -248,6 +219,7 @@
     }
 
     .btn-primary {
+      width: 100%;
       background: var(--accent);
       color: #fff;
     }
@@ -391,9 +363,7 @@
       background: #fff;
       color: #000;
       border: 1px solid #000;
-      border-radius: 0;
       padding: 28px 32px;
-      box-shadow: none;
       min-height: 320px;
     }
 
@@ -535,7 +505,6 @@
       width: 22px;
       height: 22px;
       border: 1.3px solid #000;
-      border-radius: 0;
       vertical-align: middle;
       background: #fff;
     }
@@ -545,16 +514,6 @@
       color: #000;
       padding: 48px 20px;
       font-size: 0.92rem;
-    }
-
-    .actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-    }
-
-    .actions .btn-primary {
-      width: 100%;
     }
 
     @media screen and (max-width: 820px) {
@@ -616,28 +575,21 @@
 
       .sheet {
         border: none;
-        border-radius: 0;
-        box-shadow: none;
         padding: 0;
         min-height: 0;
-        background: #fff;
-        color: #000;
       }
 
       .sheet-header {
         margin-bottom: 10pt;
         padding-bottom: 6pt;
-        border-bottom: 1.5px solid #000;
       }
 
       .sheet-title {
         font-size: 15pt;
-        color: #000;
       }
 
       .sheet-meta {
         font-size: 9pt;
-        color: #000;
       }
 
       .schedule-col:first-child:not(:only-child) {
@@ -659,27 +611,15 @@
       .schedule-table {
         font-size: 11pt;
         line-height: 1.3;
-        color: #000;
-        background: #fff;
       }
 
       .schedule-table th {
         font-size: 8.5pt;
-        color: #000;
-        background: #fff;
         padding: 4pt 4pt 5pt;
-        border-bottom: 1.5px solid #000;
-      }
-
-      .weekday {
-        color: #000;
       }
 
       .schedule-table td {
         padding: 6pt 4pt;
-        color: #000;
-        background: #fff;
-        border-bottom: 1px dashed #000;
       }
 
       .schedule-table td.col-check {
@@ -690,9 +630,6 @@
       .check-box {
         width: 17pt;
         height: 17pt;
-        border: 1.3px solid #000;
-        border-radius: 0;
-        background: #fff;
       }
 
       .schedule-page.dense .schedule-table {
@@ -702,7 +639,7 @@
 
       .schedule-page.dense .schedule-table th {
         font-size: 7.5pt;
-        padding: 3pt 4pt 3pt;
+        padding: 3pt 4pt;
       }
 
       .schedule-page.dense .schedule-table td {
@@ -734,51 +671,43 @@
         <input id="sheet-title" type="text" placeholder="Ex.: Escala do Lixo" maxlength="80">
       </div>
 
-      <fieldset class="mode-fieldset">
-        <legend class="field-label">Distribuição</legend>
-        <div class="segmented" role="radiogroup" aria-label="Modo de distribuição">
-          <label class="seg-option">
-            <input type="radio" name="distribution-mode" value="auto-end">
-            <span class="seg-label">Automático</span>
-          </label>
-          <label class="seg-option">
-            <input type="radio" name="distribution-mode" value="auto-interval">
-            <span class="seg-label">Entre datas</span>
-          </label>
-          <label class="seg-option">
-            <input type="radio" name="distribution-mode" value="per-person">
-            <span class="seg-label">Por pessoa</span>
-          </label>
-          <label class="seg-option">
-            <input type="radio" name="distribution-mode" value="manual">
-            <span class="seg-label">Manual</span>
-          </label>
-        </div>
-        <p id="mode-note" class="mode-note"></p>
-        <button id="fit-sheet-btn" type="button" class="fit-sheet-btn" hidden></button>
-      </fieldset>
-
       <div class="field-row">
         <div class="field">
           <label for="start-date">Data inicial</label>
           <input id="start-date" type="date">
         </div>
-        <div id="end-field" class="field">
-          <label for="end-date">Data final <span id="end-auto-badge" class="auto-badge" hidden>Auto</span></label>
-          <input id="end-date" type="date">
+        <div class="field">
+          <label for="interval-days">Intervalo (dias)</label>
+          <input id="interval-days" type="number" min="1" max="365" step="1">
         </div>
       </div>
 
-      <div class="field-row">
-        <div id="interval-field" class="field">
-          <label for="interval-days">Intervalo (dias) <span id="interval-auto-badge" class="auto-badge" hidden>Auto</span></label>
-          <input id="interval-days" type="number" min="1" max="365" step="1" value="1">
+      <fieldset class="mode-fieldset">
+        <legend class="field-label">Encerrar por</legend>
+        <div class="segmented" role="radiogroup" aria-label="Critério de encerramento">
+          <label class="seg-option">
+            <input type="radio" name="end-mode" value="turns">
+            <span class="seg-label">Vezes por pessoa</span>
+          </label>
+          <label class="seg-option">
+            <input type="radio" name="end-mode" value="date">
+            <span class="seg-label">Data final</span>
+          </label>
         </div>
+
         <div id="turns-field" class="field">
-          <label for="turns-per-person">Vezes por pessoa <span id="turns-auto-badge" class="auto-badge" hidden>Auto</span></label>
-          <input id="turns-per-person" type="number" min="1" max="500" step="1" value="4" placeholder="—">
+          <label for="turns-per-person">Vezes por pessoa</label>
+          <input id="turns-per-person" type="number" min="1" max="500" step="1">
         </div>
-      </div>
+
+        <div id="end-field" class="field" hidden>
+          <label for="end-date">Data final</label>
+          <input id="end-date" type="date">
+        </div>
+
+        <p id="mode-note" class="mode-note" hidden></p>
+        <button id="fit-sheet-btn" type="button" class="fit-sheet-btn" hidden></button>
+      </fieldset>
 
       <div class="field">
         <label for="name-input">Nomes na rotação</label>
@@ -793,9 +722,7 @@
 
       <p id="schedule-error" class="error" hidden></p>
 
-      <div class="actions">
-        <button id="print-btn" type="button" class="btn-primary">Imprimir folha</button>
-      </div>
+      <button id="print-btn" type="button" class="btn-primary">Imprimir folha</button>
 
       <div id="summary-box" class="summary-box" hidden>
         <div class="summary-header">
@@ -823,8 +750,6 @@
     const MAX_ROWS = 500;
     const ROWS_PER_PAGE = 48;
     const DENSE_PAGE_THRESHOLD = 32;
-    const VALID_MODES = ["auto-end", "auto-interval", "per-person", "manual"];
-    const MS_PER_DAY = 86400000;
     const weekdayFormatter = new Intl.DateTimeFormat("pt-BR", { weekday: "short" });
 
     function parseLocalDate(isoDate) {
@@ -869,214 +794,122 @@
       return next;
     }
 
-    function daysBetween(start, end) {
-      return Math.round((end.getTime() - start.getTime()) / MS_PER_DAY);
+    function plural(count, singular, pluralWord) {
+      return count === 1 ? singular : pluralWord;
     }
 
-    function resolveScheduleConfig(config) {
-      const mode = VALID_MODES.includes(config.mode) ? config.mode : "manual";
-      const start = parseLocalDate(config.startDate);
-      const end = parseLocalDate(config.endDate);
-      const step = Number(config.intervalDays);
-      const count = config.names.length;
+    function buildSchedule(cfg) {
+      const start = parseLocalDate(cfg.startDate);
+      const step = Number(cfg.intervalDays);
+      const count = cfg.names.length;
 
-      if (mode === "manual") {
-        return {
-          mode,
-          startDate: config.startDate,
-          endDate: config.endDate,
-          intervalDays: config.intervalDays,
-          turnsPerPerson: "",
-          allowLargeStep: false,
-          fitTurns: null,
-          note: "",
-          error: null,
-        };
+      if (!start) {
+        return { error: "Informe uma data inicial válida.", rows: [], counts: [], note: "", fitTurns: null, end: null };
+      }
+      if (!Number.isInteger(step) || step < 1 || step > 365) {
+        return { error: "O intervalo deve ser um número inteiro entre 1 e 365 dias.", rows: [], counts: [], note: "", fitTurns: null, end: null };
       }
 
-      if (mode === "per-person") {
-        const turns = Number(config.turnsPerPerson);
-        if (!start) {
-          return { mode, startDate: config.startDate, endDate: "", intervalDays: config.intervalDays, turnsPerPerson: config.turnsPerPerson, allowLargeStep: false, fitTurns: null, note: "", error: "Informe uma data inicial válida." };
-        }
-        if (!Number.isInteger(step) || step < 1 || step > 365) {
-          return { mode, startDate: config.startDate, endDate: "", intervalDays: config.intervalDays, turnsPerPerson: config.turnsPerPerson, allowLargeStep: false, fitTurns: null, note: "", error: "O intervalo deve ser um número inteiro entre 1 e 365 dias." };
-        }
+      let end = null;
+      let fitTurns = null;
+      let maxTurnsOneSheet = count > 0 ? Math.floor(ROWS_PER_PAGE / count) : 0;
+
+      if (cfg.mode === "turns") {
+        const turns = Number(cfg.turnsPerPerson);
         if (!Number.isInteger(turns) || turns < 1 || turns > MAX_ROWS) {
-          return { mode, startDate: config.startDate, endDate: "", intervalDays: config.intervalDays, turnsPerPerson: config.turnsPerPerson, allowLargeStep: false, fitTurns: null, note: "", error: `Informe um número inteiro de 1 a ${MAX_ROWS} vezes por pessoa.` };
+          return {
+            error: `Informe um número inteiro de 1 a ${MAX_ROWS} vezes por pessoa.`,
+            rows: [],
+            counts: [],
+            note: "",
+            fitTurns: maxTurnsOneSheet >= 1 ? maxTurnsOneSheet : null,
+            end: null,
+          };
         }
         if (count === 0) {
-          return { mode, startDate: config.startDate, endDate: "", intervalDays: step, turnsPerPerson: turns, allowLargeStep: false, fitTurns: null, note: "Adicione pelo menos um nome para calcular a data final.", error: null };
+          return { error: null, rows: [], counts: [], note: "", fitTurns: null, end: null };
         }
         const totalRows = count * turns;
         if (totalRows > MAX_ROWS) {
-          return { mode, startDate: config.startDate, endDate: "", intervalDays: step, turnsPerPerson: turns, allowLargeStep: false, fitTurns: Math.floor(ROWS_PER_PAGE / count) || null, note: "", error: `Total de ${totalRows} ocorrências ultrapassa o limite de ${MAX_ROWS}. Reduza as vezes por pessoa ou os nomes.` };
+          return {
+            error: `Total de ${totalRows} ocorrências ultrapassa o limite de ${MAX_ROWS}. Reduza as vezes por pessoa ou os nomes.`,
+            rows: [],
+            counts: [],
+            note: "",
+            fitTurns: maxTurnsOneSheet >= 1 ? maxTurnsOneSheet : null,
+            end: null,
+          };
         }
-        const computedEnd = addDays(start, (totalRows - 1) * step);
-        const pages = Math.ceil(totalRows / ROWS_PER_PAGE);
-        const maxTurnsOneSheet = Math.floor(ROWS_PER_PAGE / count);
-        const occurrencesLabel = totalRows === 1 ? "ocorrência" : "ocorrências";
-        const turnsLabel = turns === 1 ? "vez" : "vezes";
-        const note = pages === 1
-          ? `${totalRows} ${occurrencesLabel} (${turns} ${turnsLabel} por pessoa) · cabe em 1 folha até ${formatFullDate(computedEnd)}.`
-          : `${totalRows} ${occurrencesLabel} (${turns} ${turnsLabel} por pessoa) · ocupa ${pages} folhas${maxTurnsOneSheet >= 1 ? ` (máx. em 1 folha: ${maxTurnsOneSheet}x cada)` : ""}.`;
-        return {
-          mode,
-          startDate: config.startDate,
-          endDate: toIsoDate(computedEnd),
-          intervalDays: step,
-          turnsPerPerson: turns,
-          allowLargeStep: false,
-          fitTurns: pages > 1 && maxTurnsOneSheet >= 1 ? maxTurnsOneSheet : null,
-          note,
-          error: null,
-        };
-      }
-
-      if (mode === "auto-end") {
-        if (!start) {
-          return { mode, startDate: config.startDate, endDate: "", intervalDays: config.intervalDays, turnsPerPerson: "", allowLargeStep: false, fitTurns: null, note: "", error: "Informe uma data inicial válida." };
+        end = addDays(start, (totalRows - 1) * step);
+        if (maxTurnsOneSheet >= 1 && turns !== maxTurnsOneSheet) {
+          fitTurns = maxTurnsOneSheet;
         }
-        if (!Number.isInteger(step) || step < 1 || step > 365) {
-          return { mode, startDate: config.startDate, endDate: "", intervalDays: config.intervalDays, turnsPerPerson: "", allowLargeStep: false, fitTurns: null, note: "", error: "O intervalo deve ser um número inteiro entre 1 e 365 dias." };
+      } else {
+        end = parseLocalDate(cfg.endDate);
+        if (!end) {
+          return { error: "Informe uma data final válida.", rows: [], counts: [], note: "", fitTurns: null, end: null };
+        }
+        if (end < start) {
+          return { error: "A data final deve ser igual ou posterior à data inicial.", rows: [], counts: [], note: "", fitTurns: null, end: null };
         }
         if (count === 0) {
-          return { mode, startDate: config.startDate, endDate: "", intervalDays: config.intervalDays, turnsPerPerson: "", allowLargeStep: false, fitTurns: null, note: "Adicione pelo menos um nome para calcular a data final.", error: null };
+          return { error: null, rows: [], counts: [], note: "", fitTurns: null, end: null };
         }
-        if (count > ROWS_PER_PAGE) {
-          return { mode, startDate: config.startDate, endDate: "", intervalDays: config.intervalDays, turnsPerPerson: "", allowLargeStep: false, fitTurns: null, note: "", error: `Para caber em 1 folha com turnos iguais, use no máximo ${ROWS_PER_PAGE} nomes.` };
-        }
-        const cycles = Math.floor(ROWS_PER_PAGE / count);
-        const totalRows = cycles * count;
-        const computedEnd = addDays(start, (totalRows - 1) * step);
-        const occurrencesLabel = totalRows === 1 ? "ocorrência" : "ocorrências";
-        const turnsLabel = cycles === 1 ? "vez" : "vezes";
-        return {
-          mode,
-          startDate: config.startDate,
-          endDate: toIsoDate(computedEnd),
-          intervalDays: step,
-          turnsPerPerson: cycles,
-          allowLargeStep: false,
-          fitTurns: null,
-          note: `${totalRows} ${occurrencesLabel} (${cycles} ${turnsLabel} por pessoa) · data final ajustada para ${formatFullDate(computedEnd)}.`,
-          error: null,
-        };
-      }
-
-      // mode === "auto-interval"
-      if (!start || !end) {
-        return { mode, startDate: config.startDate, endDate: config.endDate, intervalDays: "", turnsPerPerson: "", allowLargeStep: true, fitTurns: null, note: "", error: "Informe uma data inicial e uma data final válidas." };
-      }
-      if (end < start) {
-        return { mode, startDate: config.startDate, endDate: config.endDate, intervalDays: "", turnsPerPerson: "", allowLargeStep: true, fitTurns: null, note: "", error: "A data final deve ser igual ou posterior à data inicial." };
-      }
-      if (count === 0) {
-        return { mode, startDate: config.startDate, endDate: config.endDate, intervalDays: "", turnsPerPerson: "", allowLargeStep: true, fitTurns: null, note: "Adicione pelo menos um nome para calcular o intervalo.", error: null };
-      }
-      if (count > ROWS_PER_PAGE) {
-        return { mode, startDate: config.startDate, endDate: config.endDate, intervalDays: "", turnsPerPerson: "", allowLargeStep: true, fitTurns: null, note: "", error: `Para caber em 1 folha com turnos iguais, use no máximo ${ROWS_PER_PAGE} nomes.` };
-      }
-
-      const spanDays = daysBetween(start, end);
-      const computedStep = Math.max(1, Math.floor(spanDays / ROWS_PER_PAGE) + 1);
-      const rawCount = Math.floor(spanDays / computedStep) + 1;
-      const cycles = Math.floor(rawCount / count);
-
-      if (cycles < 1) {
-        return {
-          mode,
-          startDate: config.startDate,
-          endDate: config.endDate,
-          intervalDays: "",
-          turnsPerPerson: "",
-          allowLargeStep: true,
-          fitTurns: null,
-          note: "",
-          error: "Com esse período e quantidade de nomes, não é possível fechar 1 ciclo igual em 1 folha. Aumente a data final ou reduza os nomes.",
-        };
-      }
-
-      const totalRows = cycles * count;
-      const computedEnd = addDays(start, (totalRows - 1) * computedStep);
-      const freqLabel = computedStep === 1 ? "todo dia" : `a cada ${computedStep} dias`;
-      const occurrencesLabel = totalRows === 1 ? "ocorrência" : "ocorrências";
-      const turnsLabel = cycles === 1 ? "vez" : "vezes";
-      const trimmedNote = computedEnd < end
-        ? ` Encerra em ${formatFullDate(computedEnd)} para fechar ciclo igual.`
-        : "";
-
-      return {
-        mode,
-        startDate: config.startDate,
-        endDate: toIsoDate(computedEnd),
-        intervalDays: computedStep,
-        turnsPerPerson: cycles,
-        allowLargeStep: true,
-        fitTurns: null,
-        note: `Intervalo: ${freqLabel} · ${totalRows} ${occurrencesLabel} (${cycles} ${turnsLabel} por pessoa).${trimmedNote}`,
-        error: null,
-      };
-    }
-
-    function generateSchedule({ names, startDate, endDate, intervalDays, allowLargeStep = false }) {
-      const start = parseLocalDate(startDate);
-      const end = parseLocalDate(endDate);
-      const step = Number(intervalDays);
-
-      if (!start || !end) {
-        return { error: "Informe uma data inicial e uma data final válidas.", rows: [], counts: [] };
-      }
-      if (end < start) {
-        return { error: "A data final deve ser igual ou posterior à data inicial.", rows: [], counts: [] };
-      }
-      if (!Number.isInteger(step) || step < 1 || (!allowLargeStep && step > 365)) {
-        return { error: "O intervalo deve ser um número inteiro entre 1 e 365 dias.", rows: [], counts: [] };
-      }
-      if (!names.length) {
-        return { error: null, rows: [], counts: [] };
       }
 
       const rows = [];
-      const countMap = new Map(names.map((name) => [name, 0]));
+      const countMap = new Map(cfg.names.map((name) => [name, 0]));
       const cursor = new Date(start.getTime());
 
       while (cursor <= end) {
         if (rows.length >= MAX_ROWS) {
           return {
-            error: `Período muito grande (limite de ${MAX_ROWS} linhas). Reduza o intervalo de datas ou aumente os dias de rotação.`,
+            error: `Período muito grande (limite de ${MAX_ROWS} linhas). Reduza o período ou aumente o intervalo.`,
             rows: [],
             counts: [],
+            note: "",
+            fitTurns: null,
+            end: null,
           };
         }
-        const name = names[rows.length % names.length];
+        const name = cfg.names[rows.length % count];
         rows.push({
           name,
           shortDate: formatShortDate(cursor),
           weekday: formatShortWeekday(cursor),
         });
-        countMap.set(name, (countMap.get(name) || 0) + 1);
+        countMap.set(name, countMap.get(name) + 1);
         cursor.setDate(cursor.getDate() + step);
       }
 
-      const counts = names.map((name) => ({ name, count: countMap.get(name) || 0 }));
-      return { error: null, rows, counts };
+      const pages = Math.ceil(rows.length / ROWS_PER_PAGE);
+      const occLabel = plural(rows.length, "ocorrência", "ocorrências");
+      const pageLabel = plural(pages, "folha", "folhas");
+      const note = cfg.mode === "turns"
+        ? `${rows.length} ${occLabel} · até ${formatFullDate(end)} · ${pages} ${pageLabel}`
+        : `${rows.length} ${occLabel} · ${pages} ${pageLabel}`;
+
+      const counts = cfg.names.map((name) => ({ name, count: countMap.get(name) }));
+      return { error: null, rows, counts, note, fitTurns, end, start, step, pages };
     }
 
     function defaultState() {
       const today = new Date();
       today.setHours(12, 0, 0, 0);
-      const end = new Date(today.getTime());
-      end.setDate(end.getDate() + 29);
       return {
         title: "Escala do Lixo",
-        mode: "auto-end",
+        mode: "turns",
         startDate: toIsoDate(today),
-        endDate: toIsoDate(end),
+        endDate: toIsoDate(addDays(today, 29)),
         intervalDays: 2,
         turnsPerPerson: 4,
         names: [],
       };
+    }
+
+    function normalizeMode(value) {
+      if (value === "date" || value === "manual" || value === "auto-interval") return "date";
+      return "turns";
     }
 
     function loadState() {
@@ -1086,21 +919,15 @@
         if (!raw) return fallback;
         const parsed = JSON.parse(raw);
         if (!parsed || typeof parsed !== "object") return fallback;
+        const interval = Number(parsed.intervalDays);
+        const turns = Number(parsed.turnsPerPerson);
         return {
           title: typeof parsed.title === "string" ? parsed.title : fallback.title,
-          mode: VALID_MODES.includes(parsed.mode) ? parsed.mode : "manual",
+          mode: normalizeMode(parsed.mode),
           startDate: parseLocalDate(parsed.startDate) ? parsed.startDate : fallback.startDate,
           endDate: parseLocalDate(parsed.endDate) ? parsed.endDate : fallback.endDate,
-          intervalDays:
-            Number.isInteger(Number(parsed.intervalDays)) && Number(parsed.intervalDays) >= 1
-              ? Number(parsed.intervalDays)
-              : fallback.intervalDays,
-          turnsPerPerson:
-            Number.isInteger(Number(parsed.turnsPerPerson)) &&
-            Number(parsed.turnsPerPerson) >= 1 &&
-            Number(parsed.turnsPerPerson) <= MAX_ROWS
-              ? Number(parsed.turnsPerPerson)
-              : fallback.turnsPerPerson,
+          intervalDays: Number.isInteger(interval) && interval >= 1 && interval <= 365 ? interval : fallback.intervalDays,
+          turnsPerPerson: Number.isInteger(turns) && turns >= 1 && turns <= MAX_ROWS ? turns : fallback.turnsPerPerson,
           names: Array.isArray(parsed.names)
             ? parsed.names.filter((n) => typeof n === "string" && n.trim()).map((n) => n.trim())
             : [],
@@ -1119,22 +946,19 @@
     }
 
     const state = loadState();
+    let currentFitTurns = null;
 
     const els = {
       titleInput: document.getElementById("sheet-title"),
-      modeRadios: Array.from(document.querySelectorAll('input[name="distribution-mode"]')),
-      modeNote: document.getElementById("mode-note"),
-      fitSheetBtn: document.getElementById("fit-sheet-btn"),
-      endField: document.getElementById("end-field"),
-      intervalField: document.getElementById("interval-field"),
+      startInput: document.getElementById("start-date"),
+      intervalInput: document.getElementById("interval-days"),
+      modeRadios: Array.from(document.querySelectorAll('input[name="end-mode"]')),
       turnsField: document.getElementById("turns-field"),
       turnsInput: document.getElementById("turns-per-person"),
-      turnsAutoBadge: document.getElementById("turns-auto-badge"),
-      endAutoBadge: document.getElementById("end-auto-badge"),
-      intervalAutoBadge: document.getElementById("interval-auto-badge"),
-      startInput: document.getElementById("start-date"),
+      endField: document.getElementById("end-field"),
       endInput: document.getElementById("end-date"),
-      intervalInput: document.getElementById("interval-days"),
+      modeNote: document.getElementById("mode-note"),
+      fitSheetBtn: document.getElementById("fit-sheet-btn"),
       nameForm: document.getElementById("name-form"),
       nameInput: document.getElementById("name-input"),
       nameError: document.getElementById("name-error"),
@@ -1183,84 +1007,83 @@
       });
     }
 
+    function createScheduleTable(columnRows) {
+      const table = document.createElement("table");
+      table.className = "schedule-table";
+
+      const thead = document.createElement("thead");
+      const headerRow = document.createElement("tr");
+      [
+        { text: "Nome", className: "col-name" },
+        { text: "Data", className: "col-date" },
+        { text: "OK", className: "col-check" },
+      ].forEach(({ text, className }) => {
+        const th = document.createElement("th");
+        th.className = className;
+        th.scope = "col";
+        th.textContent = text;
+        headerRow.append(th);
+      });
+      thead.append(headerRow);
+
+      const tbody = document.createElement("tbody");
+      columnRows.forEach((row) => {
+        const tr = document.createElement("tr");
+
+        const tdName = document.createElement("td");
+        tdName.className = "col-name";
+        tdName.textContent = row.name;
+
+        const tdDate = document.createElement("td");
+        tdDate.className = "col-date";
+        const weekdaySpan = document.createElement("span");
+        weekdaySpan.className = "weekday";
+        weekdaySpan.textContent = row.weekday;
+        tdDate.append(document.createTextNode(row.shortDate), weekdaySpan);
+
+        const tdCheck = document.createElement("td");
+        tdCheck.className = "col-check";
+        const box = document.createElement("span");
+        box.className = "check-box";
+        box.setAttribute("aria-hidden", "true");
+        tdCheck.append(box);
+
+        tr.append(tdName, tdDate, tdCheck);
+        tbody.append(tr);
+      });
+
+      table.append(thead, tbody);
+      return table;
+    }
+
     function renderSchedule() {
       const displayTitle = state.title.trim() || "Escala Rotativa";
       els.previewTitle.textContent = displayTitle;
       document.title = displayTitle;
 
-      const resolved = resolveScheduleConfig(state);
+      const byTurns = state.mode === "turns";
+      els.turnsField.hidden = !byTurns;
+      els.endField.hidden = byTurns;
 
-      const MODE_DESCRIPTIONS = {
-        "auto-end": "Enche 1 folha com turnos iguais calculando a data final.",
-        "auto-interval": "Ajusta o intervalo para caber em 1 folha entre as datas.",
-        "per-person": "Define quantas vezes iguais cada pessoa aparece e calcula a data final.",
-        manual: "Controle livre de datas e intervalo (pode gerar mais de 1 folha).",
-      };
-      const isAutoEnd = state.mode === "auto-end" || state.mode === "per-person";
-      const isAutoInterval = state.mode === "auto-interval";
-      const isPerPerson = state.mode === "per-person";
-      const isManual = state.mode === "manual";
+      const result = buildSchedule(state);
+      const { error, rows, counts, note, fitTurns, start, end, step, pages } = result;
 
-      const endDisabled = isAutoEnd;
-      const intervalDisabled = isAutoInterval;
-      const turnsDisabled = !isPerPerson;
-
-      els.endInput.disabled = endDisabled;
-      els.intervalInput.disabled = intervalDisabled;
-      els.turnsInput.disabled = turnsDisabled;
-
-      els.endField.classList.toggle("is-disabled", endDisabled);
-      els.intervalField.classList.toggle("is-disabled", intervalDisabled);
-      els.turnsField.classList.toggle("is-disabled", turnsDisabled);
-
-      els.endAutoBadge.hidden = !endDisabled;
-      els.intervalAutoBadge.hidden = !intervalDisabled;
-      els.turnsAutoBadge.hidden = !turnsDisabled;
-      els.turnsAutoBadge.textContent = isManual ? "Livre" : "Auto";
-      els.turnsInput.placeholder = isManual ? "Livre" : "—";
-
-      els.endInput.value = endDisabled ? resolved.endDate : state.endDate;
-      els.intervalInput.value = intervalDisabled
-        ? String(resolved.intervalDays)
-        : String(state.intervalDays);
-
-      const start = parseLocalDate(resolved.startDate);
-      const end = parseLocalDate(resolved.endDate);
-      const step = Number(resolved.intervalDays);
-
-      if (!resolved.error && start && end && end >= start && Number.isInteger(step) && step >= 1) {
+      if (!error && start && end) {
         const freq = step === 1 ? "todos os dias" : `a cada ${step} dias`;
         els.previewMeta.textContent = `${formatFullDate(start)} a ${formatFullDate(end)} · ${freq}`;
       } else {
         els.previewMeta.textContent = "";
       }
 
-      const generated = resolved.error
-        ? { error: resolved.error, rows: [], counts: [] }
-        : generateSchedule({
-            names: state.names,
-            startDate: resolved.startDate,
-            endDate: resolved.endDate,
-            intervalDays: resolved.intervalDays,
-            allowLargeStep: resolved.allowLargeStep,
-          });
-      const { error, rows, counts } = generated;
+      els.modeNote.textContent = note;
+      els.modeNote.hidden = !note;
 
-      if (isPerPerson) {
-        els.turnsInput.value = String(state.turnsPerPerson);
-      } else if (isManual) {
-        const equalManualTurns =
-          counts.length > 0 && counts.every((item) => item.count === counts[0].count)
-            ? String(counts[0].count)
-            : "";
-        els.turnsInput.value = equalManualTurns;
-      } else {
-        els.turnsInput.value = resolved.turnsPerPerson === "" ? "" : String(resolved.turnsPerPerson);
-      }
-
-      els.modeNote.textContent = resolved.note || MODE_DESCRIPTIONS[state.mode] || "";
-      if (resolved.fitTurns) {
-        els.fitSheetBtn.textContent = `Ajustar para 1 folha (${resolved.fitTurns}x por pessoa)`;
+      currentFitTurns = byTurns ? fitTurns : null;
+      if (currentFitTurns) {
+        els.fitSheetBtn.textContent =
+          error || pages > 1
+            ? `Ajustar para 1 folha (${currentFitTurns}x cada)`
+            : `Preencher 1 folha (${currentFitTurns}x cada)`;
         els.fitSheetBtn.hidden = false;
       } else {
         els.fitSheetBtn.hidden = true;
@@ -1281,56 +1104,6 @@
         els.previewContent.append(empty);
         els.summaryBox.hidden = true;
         return;
-      }
-
-      function createScheduleTable(columnRows) {
-        const table = document.createElement("table");
-        table.className = "schedule-table";
-
-        const thead = document.createElement("thead");
-        const headerRow = document.createElement("tr");
-        [
-          { text: "Nome", className: "col-name" },
-          { text: "Data", className: "col-date" },
-          { text: "OK", className: "col-check" },
-        ].forEach(({ text, className }) => {
-          const th = document.createElement("th");
-          th.className = className;
-          th.scope = "col";
-          th.textContent = text;
-          headerRow.append(th);
-        });
-        thead.append(headerRow);
-
-        const tbody = document.createElement("tbody");
-        columnRows.forEach((row) => {
-          const tr = document.createElement("tr");
-
-          const tdName = document.createElement("td");
-          tdName.className = "col-name";
-          tdName.textContent = row.name;
-
-          const tdDate = document.createElement("td");
-          tdDate.className = "col-date";
-          const dateText = document.createTextNode(row.shortDate);
-          const weekdaySpan = document.createElement("span");
-          weekdaySpan.className = "weekday";
-          weekdaySpan.textContent = row.weekday;
-          tdDate.append(dateText, weekdaySpan);
-
-          const tdCheck = document.createElement("td");
-          tdCheck.className = "col-check";
-          const box = document.createElement("span");
-          box.className = "check-box";
-          box.setAttribute("aria-hidden", "true");
-          tdCheck.append(box);
-
-          tr.append(tdName, tdDate, tdCheck);
-          tbody.append(tr);
-        });
-
-        table.append(thead, tbody);
-        return table;
       }
 
       for (let offset = 0; offset < rows.length; offset += ROWS_PER_PAGE) {
@@ -1367,11 +1140,11 @@
         label.textContent = name;
         const badge = document.createElement("span");
         badge.className = "summary-count";
-        badge.textContent = count === 1 ? "1 vez" : `${count} vezes`;
+        badge.textContent = `${count} ${plural(count, "vez", "vezes")}`;
         li.append(label, badge);
         els.summaryList.append(li);
       });
-      els.summaryTotal.textContent = `Total no período: ${rows.length} ${rows.length === 1 ? "ocorrência" : "ocorrências"}`;
+      els.summaryTotal.textContent = `Total no período: ${rows.length} ${plural(rows.length, "ocorrência", "ocorrências")}`;
       els.summaryBox.hidden = false;
     }
 
@@ -1381,16 +1154,28 @@
     }
 
     els.titleInput.value = state.title;
+    els.startInput.value = state.startDate;
+    els.intervalInput.value = String(state.intervalDays);
+    els.turnsInput.value = String(state.turnsPerPerson);
+    els.endInput.value = state.endDate;
     els.modeRadios.forEach((radio) => {
       radio.checked = radio.value === state.mode;
     });
-    els.startInput.value = state.startDate;
-    els.endInput.value = state.endDate;
-    els.intervalInput.value = String(state.intervalDays);
-    els.turnsInput.value = String(state.turnsPerPerson);
 
     els.titleInput.addEventListener("input", () => {
       state.title = els.titleInput.value;
+      saveState();
+      renderSchedule();
+    });
+
+    els.startInput.addEventListener("input", () => {
+      state.startDate = els.startInput.value;
+      saveState();
+      renderSchedule();
+    });
+
+    els.intervalInput.addEventListener("input", () => {
+      state.intervalDays = els.intervalInput.value === "" ? "" : Number(els.intervalInput.value);
       saveState();
       renderSchedule();
     });
@@ -1410,29 +1195,16 @@
       renderSchedule();
     });
 
-    els.fitSheetBtn.addEventListener("click", () => {
-      const resolved = resolveScheduleConfig(state);
-      if (!resolved.fitTurns) return;
-      state.turnsPerPerson = resolved.fitTurns;
-      els.turnsInput.value = String(resolved.fitTurns);
-      saveState();
-      renderSchedule();
-    });
-
-    els.startInput.addEventListener("input", () => {
-      state.startDate = els.startInput.value;
-      saveState();
-      renderSchedule();
-    });
-
     els.endInput.addEventListener("input", () => {
       state.endDate = els.endInput.value;
       saveState();
       renderSchedule();
     });
 
-    els.intervalInput.addEventListener("input", () => {
-      state.intervalDays = els.intervalInput.value === "" ? "" : Number(els.intervalInput.value);
+    els.fitSheetBtn.addEventListener("click", () => {
+      if (!currentFitTurns) return;
+      state.turnsPerPerson = currentFitTurns;
+      els.turnsInput.value = String(currentFitTurns);
       saveState();
       renderSchedule();
     });
@@ -1458,9 +1230,7 @@
     });
 
     els.printBtn.addEventListener("click", () => {
-      if (!els.printBtn.disabled) {
-        window.print();
-      }
+      if (!els.printBtn.disabled) window.print();
     });
 
     render();
