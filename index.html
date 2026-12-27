@@ -267,27 +267,27 @@
       color: #000;
       border: 1px solid #000;
       border-radius: 0;
-      padding: 18px 20px;
+      padding: 24px 28px;
       box-shadow: none;
-      min-height: 240px;
+      min-height: 280px;
     }
 
     .sheet-header {
       border-bottom: 1.5px solid #000;
-      padding-bottom: 5px;
-      margin-bottom: 8px;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      gap: 12px;
+      gap: 14px;
       flex-wrap: wrap;
     }
 
     .sheet-title {
       margin: 0;
-      font-size: 1.15rem;
+      font-size: 1.3rem;
       font-weight: 800;
-      line-height: 1.15;
+      line-height: 1.2;
       color: #000;
       letter-spacing: -0.01em;
       overflow-wrap: anywhere;
@@ -295,15 +295,15 @@
 
     .sheet-meta {
       margin: 0;
-      font-size: 0.74rem;
+      font-size: 0.8rem;
       color: #000;
       font-variant-numeric: tabular-nums;
       text-align: right;
     }
 
     .schedule-page + .schedule-page {
-      margin-top: 16px;
-      padding-top: 12px;
+      margin-top: 20px;
+      padding-top: 16px;
       border-top: 1px dashed #000;
     }
 
@@ -318,19 +318,19 @@
     }
 
     .schedule-col:first-child:not(:only-child) {
-      padding-right: 10px;
+      padding-right: 16px;
       border-right: 1px solid #000;
     }
 
     .schedule-col:last-child:not(:only-child) {
-      padding-left: 10px;
+      padding-left: 16px;
     }
 
     .schedule-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.78rem;
-      line-height: 1.15;
+      font-size: 0.86rem;
+      line-height: 1.25;
       color: #000;
       background: #fff;
     }
@@ -341,21 +341,21 @@
 
     .schedule-table th {
       text-align: left;
-      font-size: 0.65rem;
+      font-size: 0.72rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: #000;
       background: #fff;
-      padding: 2px 4px 3px;
+      padding: 4px 6px 5px;
       border-bottom: 1.5px solid #000;
     }
 
     .schedule-table td {
-      padding: 2px 4px;
+      padding: 5px 6px;
       color: #000;
       background: #fff;
-      border-bottom: 1px solid #000;
+      border-bottom: 1px dashed #000;
       vertical-align: middle;
     }
 
@@ -374,13 +374,13 @@
       width: 1%;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
-      padding-left: 6px;
-      padding-right: 6px;
+      padding-left: 8px;
+      padding-right: 8px;
     }
 
     .weekday {
       color: #000;
-      margin-left: 4px;
+      margin-left: 5px;
       font-size: 0.88em;
     }
 
@@ -388,21 +388,21 @@
       width: 1%;
       text-align: center;
       white-space: nowrap;
-      padding-left: 4px;
-      padding-right: 2px;
+      padding-left: 6px;
+      padding-right: 4px;
     }
 
     .schedule-table td.col-check {
-      padding-top: 1px;
-      padding-bottom: 1px;
+      padding-top: 2px;
+      padding-bottom: 2px;
       line-height: 0;
     }
 
     .check-box {
       display: inline-block;
-      width: 13px;
-      height: 13px;
-      border: 1px solid #000;
+      width: 18px;
+      height: 18px;
+      border: 1.2px solid #000;
       border-radius: 0;
       vertical-align: middle;
       background: #fff;
@@ -411,8 +411,8 @@
     .empty-state {
       text-align: center;
       color: #000;
-      padding: 40px 16px;
-      font-size: 0.9rem;
+      padding: 48px 20px;
+      font-size: 0.92rem;
     }
 
     .actions {
@@ -431,7 +431,7 @@
       }
 
       .sheet {
-        padding: 14px 12px;
+        padding: 18px 16px;
       }
 
       .sheet-meta {
@@ -451,13 +451,13 @@
 
       .schedule-col:last-child:not(:only-child) {
         padding-left: 0;
-        margin-top: 10px;
+        margin-top: 14px;
       }
     }
 
     @page {
       size: A4 portrait;
-      margin: 8mm;
+      margin: 10mm;
     }
 
     @media print {
@@ -488,19 +488,27 @@
       }
 
       .sheet-header {
-        margin-bottom: 6px;
-        padding-bottom: 4px;
+        margin-bottom: 10px;
+        padding-bottom: 6px;
         border-bottom: 1.5px solid #000;
       }
 
       .sheet-title {
-        font-size: 11pt;
+        font-size: 13pt;
         color: #000;
       }
 
       .sheet-meta {
-        font-size: 7.5pt;
+        font-size: 8.5pt;
         color: #000;
+      }
+
+      .schedule-col:first-child:not(:only-child) {
+        padding-right: 12pt;
+      }
+
+      .schedule-col:last-child:not(:only-child) {
+        padding-left: 12pt;
       }
 
       .schedule-page + .schedule-page {
@@ -512,17 +520,17 @@
       }
 
       .schedule-table {
-        font-size: 8.5pt;
-        line-height: 1.15;
+        font-size: 9.5pt;
+        line-height: 1.25;
         color: #000;
         background: #fff;
       }
 
       .schedule-table th {
-        font-size: 6.5pt;
+        font-size: 7.5pt;
         color: #000;
         background: #fff;
-        padding: 1.5pt 3pt 2pt;
+        padding: 3pt 4pt 4pt;
         border-bottom: 1.5px solid #000;
       }
 
@@ -531,21 +539,21 @@
       }
 
       .schedule-table td {
-        padding: 1.5pt 3pt;
+        padding: 4pt 4pt;
         color: #000;
         background: #fff;
-        border-bottom: 1px solid #000;
+        border-bottom: 1px dashed #000;
       }
 
       .schedule-table td.col-check {
-        padding-top: 1pt;
-        padding-bottom: 1pt;
+        padding-top: 2pt;
+        padding-bottom: 2pt;
       }
 
       .check-box {
-        width: 10pt;
-        height: 10pt;
-        border: 1px solid #000;
+        width: 14pt;
+        height: 14pt;
+        border: 1.2px solid #000;
         border-radius: 0;
         background: #fff;
       }
@@ -622,7 +630,7 @@
   <script>
     const STORAGE_KEY = "trash-tracker:v1";
     const MAX_ROWS = 500;
-    const ROWS_PER_PAGE = 96;
+    const ROWS_PER_PAGE = 60;
     const weekdayFormatter = new Intl.DateTimeFormat("pt-BR", { weekday: "short" });
 
     function parseLocalDate(isoDate) {
