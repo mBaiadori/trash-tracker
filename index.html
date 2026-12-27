@@ -75,6 +75,11 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
+      align-items: end;
+    }
+
+    .field.is-disabled label {
+      color: var(--muted);
     }
 
     label,
@@ -85,6 +90,7 @@
       display: flex;
       align-items: center;
       gap: 6px;
+      min-height: 18px;
     }
 
     .mode-fieldset {
@@ -212,8 +218,12 @@
     }
 
     input:disabled {
+      opacity: 1;
+      -webkit-text-fill-color: var(--muted);
       background: var(--chip-bg);
       color: var(--muted);
+      border-style: dashed;
+      border-color: var(--border);
       cursor: not-allowed;
     }
 
@@ -748,25 +758,26 @@
         <button id="fit-sheet-btn" type="button" class="fit-sheet-btn" hidden></button>
       </fieldset>
 
-      <div id="turns-field" class="field" hidden>
-        <label for="turns-per-person">Vezes por pessoa</label>
-        <input id="turns-per-person" type="number" min="1" max="500" step="1" value="4">
-      </div>
-
       <div class="field-row">
         <div class="field">
           <label for="start-date">Data inicial</label>
           <input id="start-date" type="date">
         </div>
-        <div class="field">
+        <div id="end-field" class="field">
           <label for="end-date">Data final <span id="end-auto-badge" class="auto-badge" hidden>Auto</span></label>
           <input id="end-date" type="date">
         </div>
       </div>
 
-      <div class="field">
-        <label for="interval-days">Rotacionar a cada (dias) <span id="interval-auto-badge" class="auto-badge" hidden>Auto</span></label>
-        <input id="interval-days" type="number" min="1" max="365" step="1" value="1">
+      <div class="field-row">
+        <div id="interval-field" class="field">
+          <label for="interval-days">Intervalo (dias) <span id="interval-auto-badge" class="auto-badge" hidden>Auto</span></label>
+          <input id="interval-days" type="number" min="1" max="365" step="1" value="1">
+        </div>
+        <div id="turns-field" class="field">
+          <label for="turns-per-person">Vezes por pessoa <span id="turns-auto-badge" class="auto-badge" hidden>Auto</span></label>
+          <input id="turns-per-person" type="number" min="1" max="500" step="1" value="4" placeholder="—">
+        </div>
       </div>
 
       <div class="field">
@@ -875,6 +886,7 @@
           startDate: config.startDate,
           endDate: config.endDate,
           intervalDays: config.intervalDays,
+          turnsPerPerson: "",
           allowLargeStep: false,
           fitTurns: null,
           note: "",
@@ -885,20 +897,20 @@
       if (mode === "per-person") {
         const turns = Number(config.turnsPerPerson);
         if (!start) {
-          return { mode, startDate: config.startDate, endDate: "", intervalDays: config.intervalDays, allowLargeStep: false, fitTurns: null, note: "", error: "Informe uma data inicial válida." };
+          return { mode, startDate: config.startDate, endDate: "", intervalDays: config.intervalDays, turnsPerPerson: config.turnsPerPerson, allowLargeStep: false, fitTurns: null, note: "", error: "Informe uma data inicial válida." };
         }
         if (!Number.isInteger(step) || step < 1 || step > 365) {
-          return { mode, startDate: config.startDate, endDate: "", intervalDays: config.intervalDays, allowLargeStep: false, fitTurns: null, note: "", error: "O intervalo deve ser um número inteiro entre 1 e 365 dias." };
+          return { mode, startDate: config.startDate, endDate: "", intervalDays: config.intervalDays, turnsPerPerson: config.turnsPerPerson, allowLargeStep: false, fitTurns: null, note: "", error: "O intervalo deve ser um número inteiro entre 1 e 365 dias." };
         }
         if (!Number.isInteger(turns) || turns < 1 || turns > MAX_ROWS) {
-          return { mode, startDate: config.startDate, endDate: "", intervalDays: config.intervalDays, allowLargeStep: false, fitTurns: null, note: "", error: `Informe um número inteiro de 1 a ${MAX_ROWS} vezes por pessoa.` };
+          return { mode, startDate: config.startDate, endDate: "", intervalDays: config.intervalDays, turnsPerPerson: config.turnsPerPerson, allowLargeStep: false, fitTurns: null, note: "", error: `Informe um número inteiro de 1 a ${MAX_ROWS} vezes por pessoa.` };
         }
         if (count === 0) {
-          return { mode, startDate: config.startDate, endDate: "", intervalDays: step, allowLargeStep: false, fitTurns: null, note: "Adicione pelo menos um nome para calcular a data final.", error: null };
+          return { mode, startDate: config.startDate, endDate: "", intervalDays: step, turnsPerPerson: turns, allowLargeStep: false, fitTurns: null, note: "Adicione pelo menos um nome para calcular a data final.", error: null };
         }
         const totalRows = count * turns;
         if (totalRows > MAX_ROWS) {
-          return { mode, startDate: config.startDate, endDate: "", intervalDays: step, allowLargeStep: false, fitTurns: Math.floor(ROWS_PER_PAGE / count) || null, note: "", error: `Total de ${totalRows} ocorrências ultrapassa o limite de ${MAX_ROWS}. Reduza as vezes por pessoa ou os nomes.` };
+          return { mode, startDate: config.startDate, endDate: "", intervalDays: step, turnsPerPerson: turns, allowLargeStep: false, fitTurns: Math.floor(ROWS_PER_PAGE / count) || null, note: "", error: `Total de ${totalRows} ocorrências ultrapassa o limite de ${MAX_ROWS}. Reduza as vezes por pessoa ou os nomes.` };
         }
         const computedEnd = addDays(start, (totalRows - 1) * step);
         const pages = Math.ceil(totalRows / ROWS_PER_PAGE);
@@ -913,6 +925,7 @@
           startDate: config.startDate,
           endDate: toIsoDate(computedEnd),
           intervalDays: step,
+          turnsPerPerson: turns,
           allowLargeStep: false,
           fitTurns: pages > 1 && maxTurnsOneSheet >= 1 ? maxTurnsOneSheet : null,
           note,
@@ -922,16 +935,16 @@
 
       if (mode === "auto-end") {
         if (!start) {
-          return { mode, startDate: config.startDate, endDate: "", intervalDays: config.intervalDays, allowLargeStep: false, fitTurns: null, note: "", error: "Informe uma data inicial válida." };
+          return { mode, startDate: config.startDate, endDate: "", intervalDays: config.intervalDays, turnsPerPerson: "", allowLargeStep: false, fitTurns: null, note: "", error: "Informe uma data inicial válida." };
         }
         if (!Number.isInteger(step) || step < 1 || step > 365) {
-          return { mode, startDate: config.startDate, endDate: "", intervalDays: config.intervalDays, allowLargeStep: false, fitTurns: null, note: "", error: "O intervalo deve ser um número inteiro entre 1 e 365 dias." };
+          return { mode, startDate: config.startDate, endDate: "", intervalDays: config.intervalDays, turnsPerPerson: "", allowLargeStep: false, fitTurns: null, note: "", error: "O intervalo deve ser um número inteiro entre 1 e 365 dias." };
         }
         if (count === 0) {
-          return { mode, startDate: config.startDate, endDate: "", intervalDays: config.intervalDays, allowLargeStep: false, fitTurns: null, note: "Adicione pelo menos um nome para calcular a data final.", error: null };
+          return { mode, startDate: config.startDate, endDate: "", intervalDays: config.intervalDays, turnsPerPerson: "", allowLargeStep: false, fitTurns: null, note: "Adicione pelo menos um nome para calcular a data final.", error: null };
         }
         if (count > ROWS_PER_PAGE) {
-          return { mode, startDate: config.startDate, endDate: "", intervalDays: config.intervalDays, allowLargeStep: false, fitTurns: null, note: "", error: `Para caber em 1 folha com turnos iguais, use no máximo ${ROWS_PER_PAGE} nomes.` };
+          return { mode, startDate: config.startDate, endDate: "", intervalDays: config.intervalDays, turnsPerPerson: "", allowLargeStep: false, fitTurns: null, note: "", error: `Para caber em 1 folha com turnos iguais, use no máximo ${ROWS_PER_PAGE} nomes.` };
         }
         const cycles = Math.floor(ROWS_PER_PAGE / count);
         const totalRows = cycles * count;
@@ -943,6 +956,7 @@
           startDate: config.startDate,
           endDate: toIsoDate(computedEnd),
           intervalDays: step,
+          turnsPerPerson: cycles,
           allowLargeStep: false,
           fitTurns: null,
           note: `${totalRows} ${occurrencesLabel} (${cycles} ${turnsLabel} por pessoa) · data final ajustada para ${formatFullDate(computedEnd)}.`,
@@ -952,16 +966,16 @@
 
       // mode === "auto-interval"
       if (!start || !end) {
-        return { mode, startDate: config.startDate, endDate: config.endDate, intervalDays: "", allowLargeStep: true, fitTurns: null, note: "", error: "Informe uma data inicial e uma data final válidas." };
+        return { mode, startDate: config.startDate, endDate: config.endDate, intervalDays: "", turnsPerPerson: "", allowLargeStep: true, fitTurns: null, note: "", error: "Informe uma data inicial e uma data final válidas." };
       }
       if (end < start) {
-        return { mode, startDate: config.startDate, endDate: config.endDate, intervalDays: "", allowLargeStep: true, fitTurns: null, note: "", error: "A data final deve ser igual ou posterior à data inicial." };
+        return { mode, startDate: config.startDate, endDate: config.endDate, intervalDays: "", turnsPerPerson: "", allowLargeStep: true, fitTurns: null, note: "", error: "A data final deve ser igual ou posterior à data inicial." };
       }
       if (count === 0) {
-        return { mode, startDate: config.startDate, endDate: config.endDate, intervalDays: "", allowLargeStep: true, fitTurns: null, note: "Adicione pelo menos um nome para calcular o intervalo.", error: null };
+        return { mode, startDate: config.startDate, endDate: config.endDate, intervalDays: "", turnsPerPerson: "", allowLargeStep: true, fitTurns: null, note: "Adicione pelo menos um nome para calcular o intervalo.", error: null };
       }
       if (count > ROWS_PER_PAGE) {
-        return { mode, startDate: config.startDate, endDate: config.endDate, intervalDays: "", allowLargeStep: true, fitTurns: null, note: "", error: `Para caber em 1 folha com turnos iguais, use no máximo ${ROWS_PER_PAGE} nomes.` };
+        return { mode, startDate: config.startDate, endDate: config.endDate, intervalDays: "", turnsPerPerson: "", allowLargeStep: true, fitTurns: null, note: "", error: `Para caber em 1 folha com turnos iguais, use no máximo ${ROWS_PER_PAGE} nomes.` };
       }
 
       const spanDays = daysBetween(start, end);
@@ -974,7 +988,8 @@
           mode,
           startDate: config.startDate,
           endDate: config.endDate,
-          intervalDays: computedStep,
+          intervalDays: "",
+          turnsPerPerson: "",
           allowLargeStep: true,
           fitTurns: null,
           note: "",
@@ -996,6 +1011,7 @@
         startDate: config.startDate,
         endDate: toIsoDate(computedEnd),
         intervalDays: computedStep,
+        turnsPerPerson: cycles,
         allowLargeStep: true,
         fitTurns: null,
         note: `Intervalo: ${freqLabel} · ${totalRows} ${occurrencesLabel} (${cycles} ${turnsLabel} por pessoa).${trimmedNote}`,
@@ -1109,8 +1125,11 @@
       modeRadios: Array.from(document.querySelectorAll('input[name="distribution-mode"]')),
       modeNote: document.getElementById("mode-note"),
       fitSheetBtn: document.getElementById("fit-sheet-btn"),
+      endField: document.getElementById("end-field"),
+      intervalField: document.getElementById("interval-field"),
       turnsField: document.getElementById("turns-field"),
       turnsInput: document.getElementById("turns-per-person"),
+      turnsAutoBadge: document.getElementById("turns-auto-badge"),
       endAutoBadge: document.getElementById("end-auto-badge"),
       intervalAutoBadge: document.getElementById("interval-auto-badge"),
       startInput: document.getElementById("start-date"),
@@ -1180,23 +1199,30 @@
       const isAutoEnd = state.mode === "auto-end" || state.mode === "per-person";
       const isAutoInterval = state.mode === "auto-interval";
       const isPerPerson = state.mode === "per-person";
+      const isManual = state.mode === "manual";
 
-      els.turnsField.hidden = !isPerPerson;
-      els.endInput.disabled = isAutoEnd;
-      els.intervalInput.disabled = isAutoInterval;
-      els.endAutoBadge.hidden = !isAutoEnd;
-      els.intervalAutoBadge.hidden = !isAutoInterval;
-      els.endInput.value = isAutoEnd ? resolved.endDate : state.endDate;
-      els.intervalInput.value = isAutoInterval
+      const endDisabled = isAutoEnd;
+      const intervalDisabled = isAutoInterval;
+      const turnsDisabled = !isPerPerson;
+
+      els.endInput.disabled = endDisabled;
+      els.intervalInput.disabled = intervalDisabled;
+      els.turnsInput.disabled = turnsDisabled;
+
+      els.endField.classList.toggle("is-disabled", endDisabled);
+      els.intervalField.classList.toggle("is-disabled", intervalDisabled);
+      els.turnsField.classList.toggle("is-disabled", turnsDisabled);
+
+      els.endAutoBadge.hidden = !endDisabled;
+      els.intervalAutoBadge.hidden = !intervalDisabled;
+      els.turnsAutoBadge.hidden = !turnsDisabled;
+      els.turnsAutoBadge.textContent = isManual ? "Livre" : "Auto";
+      els.turnsInput.placeholder = isManual ? "Livre" : "—";
+
+      els.endInput.value = endDisabled ? resolved.endDate : state.endDate;
+      els.intervalInput.value = intervalDisabled
         ? String(resolved.intervalDays)
         : String(state.intervalDays);
-      els.modeNote.textContent = resolved.note || MODE_DESCRIPTIONS[state.mode] || "";
-      if (resolved.fitTurns) {
-        els.fitSheetBtn.textContent = `Ajustar para 1 folha (${resolved.fitTurns}x por pessoa)`;
-        els.fitSheetBtn.hidden = false;
-      } else {
-        els.fitSheetBtn.hidden = true;
-      }
 
       const start = parseLocalDate(resolved.startDate);
       const end = parseLocalDate(resolved.endDate);
@@ -1219,6 +1245,26 @@
             allowLargeStep: resolved.allowLargeStep,
           });
       const { error, rows, counts } = generated;
+
+      if (isPerPerson) {
+        els.turnsInput.value = String(state.turnsPerPerson);
+      } else if (isManual) {
+        const equalManualTurns =
+          counts.length > 0 && counts.every((item) => item.count === counts[0].count)
+            ? String(counts[0].count)
+            : "";
+        els.turnsInput.value = equalManualTurns;
+      } else {
+        els.turnsInput.value = resolved.turnsPerPerson === "" ? "" : String(resolved.turnsPerPerson);
+      }
+
+      els.modeNote.textContent = resolved.note || MODE_DESCRIPTIONS[state.mode] || "";
+      if (resolved.fitTurns) {
+        els.fitSheetBtn.textContent = `Ajustar para 1 folha (${resolved.fitTurns}x por pessoa)`;
+        els.fitSheetBtn.hidden = false;
+      } else {
+        els.fitSheetBtn.hidden = true;
+      }
 
       els.scheduleError.textContent = error || "";
       els.scheduleError.hidden = !error;
