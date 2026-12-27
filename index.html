@@ -33,7 +33,7 @@
     }
 
     .layout {
-      max-width: 1120px;
+      max-width: 1200px;
       margin: 0 auto;
       padding: 24px 16px 40px;
       display: grid;
@@ -263,46 +263,76 @@
     }
 
     .sheet {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 36px 40px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
-      min-height: 420px;
+      background: #fff;
+      color: #000;
+      border: 1px solid #000;
+      border-radius: 0;
+      padding: 18px 20px;
+      box-shadow: none;
+      min-height: 240px;
     }
 
     .sheet-header {
-      border-bottom: 1.5px solid #cbd5e1;
-      padding-bottom: 12px;
-      margin-bottom: 20px;
+      border-bottom: 1.5px solid #000;
+      padding-bottom: 5px;
+      margin-bottom: 8px;
       display: flex;
       justify-content: space-between;
-      align-items: flex-end;
-      gap: 16px;
+      align-items: baseline;
+      gap: 12px;
       flex-wrap: wrap;
     }
 
     .sheet-title {
       margin: 0;
-      font-size: 1.6rem;
+      font-size: 1.15rem;
       font-weight: 800;
-      color: #1f2937;
-      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: #000;
+      letter-spacing: -0.01em;
       overflow-wrap: anywhere;
     }
 
     .sheet-meta {
       margin: 0;
-      font-size: 0.88rem;
-      color: var(--muted);
+      font-size: 0.74rem;
+      color: #000;
       font-variant-numeric: tabular-nums;
       text-align: right;
+    }
+
+    .schedule-page + .schedule-page {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px dashed #000;
+    }
+
+    .schedule-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+    }
+
+    .schedule-columns.single {
+      grid-template-columns: 1fr;
+    }
+
+    .schedule-col:first-child:not(:only-child) {
+      padding-right: 10px;
+      border-right: 1px solid #000;
+    }
+
+    .schedule-col:last-child:not(:only-child) {
+      padding-left: 10px;
     }
 
     .schedule-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.96rem;
+      font-size: 0.78rem;
+      line-height: 1.15;
+      color: #000;
+      background: #fff;
     }
 
     .schedule-table thead {
@@ -311,19 +341,21 @@
 
     .schedule-table th {
       text-align: left;
-      font-size: 0.78rem;
-      font-weight: 600;
+      font-size: 0.65rem;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: #64748b;
-      padding: 8px 12px;
-      border-bottom: 1px solid #cbd5e1;
+      letter-spacing: 0.04em;
+      color: #000;
+      background: #fff;
+      padding: 2px 4px 3px;
+      border-bottom: 1.5px solid #000;
     }
 
     .schedule-table td {
-      padding: 10px 12px;
-      color: #334155;
-      border-bottom: 1px solid #e2e8f0;
+      padding: 2px 4px;
+      color: #000;
+      background: #fff;
+      border-bottom: 1px solid #000;
       vertical-align: middle;
     }
 
@@ -333,48 +365,54 @@
     }
 
     .col-name {
-      width: 56%;
+      width: auto;
       font-weight: 500;
+      overflow-wrap: anywhere;
     }
 
     .col-date {
-      width: 30%;
+      width: 1%;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
+      padding-left: 6px;
+      padding-right: 6px;
     }
 
     .weekday {
-      color: #64748b;
-      margin-left: 6px;
+      color: #000;
+      margin-left: 4px;
       font-size: 0.88em;
     }
 
     .col-check {
-      width: 14%;
+      width: 1%;
       text-align: center;
+      white-space: nowrap;
+      padding-left: 4px;
+      padding-right: 2px;
     }
 
     .schedule-table td.col-check {
-      padding-top: 0;
-      padding-bottom: 0;
+      padding-top: 1px;
+      padding-bottom: 1px;
       line-height: 0;
     }
 
     .check-box {
       display: inline-block;
-      width: 26px;
-      height: 26px;
-      border: 1.4px solid #94a3b8;
-      border-radius: 4px;
+      width: 13px;
+      height: 13px;
+      border: 1px solid #000;
+      border-radius: 0;
       vertical-align: middle;
       background: #fff;
     }
 
     .empty-state {
       text-align: center;
-      color: var(--muted);
-      padding: 64px 20px;
-      font-size: 0.95rem;
+      color: #000;
+      padding: 40px 16px;
+      font-size: 0.9rem;
     }
 
     .actions {
@@ -393,7 +431,7 @@
       }
 
       .sheet {
-        padding: 24px 18px;
+        padding: 14px 12px;
       }
 
       .sheet-meta {
@@ -401,14 +439,31 @@
       }
     }
 
+    @media screen and (max-width: 640px) {
+      .schedule-columns {
+        grid-template-columns: 1fr;
+      }
+
+      .schedule-col:first-child:not(:only-child) {
+        padding-right: 0;
+        border-right: none;
+      }
+
+      .schedule-col:last-child:not(:only-child) {
+        padding-left: 0;
+        margin-top: 10px;
+      }
+    }
+
     @page {
       size: A4 portrait;
-      margin: 14mm;
+      margin: 8mm;
     }
 
     @media print {
       body {
         background: #fff;
+        color: #000;
       }
 
       .no-print {
@@ -428,38 +483,71 @@
         box-shadow: none;
         padding: 0;
         min-height: 0;
+        background: #fff;
+        color: #000;
       }
 
       .sheet-header {
-        margin-bottom: 14px;
+        margin-bottom: 6px;
+        padding-bottom: 4px;
+        border-bottom: 1.5px solid #000;
+      }
+
+      .sheet-title {
+        font-size: 11pt;
+        color: #000;
       }
 
       .sheet-meta {
-        color: #64748b;
+        font-size: 7.5pt;
+        color: #000;
+      }
+
+      .schedule-page + .schedule-page {
+        margin-top: 0;
+        padding-top: 0;
+        border-top: none;
+        break-before: page;
+        page-break-before: always;
+      }
+
+      .schedule-table {
+        font-size: 8.5pt;
+        line-height: 1.15;
+        color: #000;
+        background: #fff;
       }
 
       .schedule-table th {
-        color: #475569;
-        border-bottom-color: #cbd5e1;
+        font-size: 6.5pt;
+        color: #000;
+        background: #fff;
+        padding: 1.5pt 3pt 2pt;
+        border-bottom: 1.5px solid #000;
       }
 
       .weekday {
-        color: #64748b;
+        color: #000;
       }
 
       .schedule-table td {
-        padding: 9px 10px;
-        color: #334155;
-        border-bottom-color: #cbd5e1;
+        padding: 1.5pt 3pt;
+        color: #000;
+        background: #fff;
+        border-bottom: 1px solid #000;
       }
 
       .schedule-table td.col-check {
-        padding-top: 0;
-        padding-bottom: 0;
+        padding-top: 1pt;
+        padding-bottom: 1pt;
       }
 
       .check-box {
-        border-color: #64748b;
+        width: 10pt;
+        height: 10pt;
+        border: 1px solid #000;
+        border-radius: 0;
+        background: #fff;
       }
     }
   </style>
@@ -534,6 +622,7 @@
   <script>
     const STORAGE_KEY = "trash-tracker:v1";
     const MAX_ROWS = 500;
+    const ROWS_PER_PAGE = 96;
     const weekdayFormatter = new Intl.DateTimeFormat("pt-BR", { weekday: "short" });
 
     function parseLocalDate(isoDate) {
@@ -752,53 +841,82 @@
         return;
       }
 
-      const table = document.createElement("table");
-      table.className = "schedule-table";
+      function createScheduleTable(columnRows) {
+        const table = document.createElement("table");
+        table.className = "schedule-table";
 
-      const thead = document.createElement("thead");
-      const headerRow = document.createElement("tr");
-      [
-        { text: "Nome", className: "col-name" },
-        { text: "Data", className: "col-date" },
-        { text: "Check", className: "col-check" },
-      ].forEach(({ text, className }) => {
-        const th = document.createElement("th");
-        th.className = className;
-        th.scope = "col";
-        th.textContent = text;
-        headerRow.append(th);
-      });
-      thead.append(headerRow);
+        const thead = document.createElement("thead");
+        const headerRow = document.createElement("tr");
+        [
+          { text: "Nome", className: "col-name" },
+          { text: "Data", className: "col-date" },
+          { text: "OK", className: "col-check" },
+        ].forEach(({ text, className }) => {
+          const th = document.createElement("th");
+          th.className = className;
+          th.scope = "col";
+          th.textContent = text;
+          headerRow.append(th);
+        });
+        thead.append(headerRow);
 
-      const tbody = document.createElement("tbody");
-      rows.forEach((row) => {
-        const tr = document.createElement("tr");
+        const tbody = document.createElement("tbody");
+        columnRows.forEach((row) => {
+          const tr = document.createElement("tr");
 
-        const tdName = document.createElement("td");
-        tdName.className = "col-name";
-        tdName.textContent = row.name;
+          const tdName = document.createElement("td");
+          tdName.className = "col-name";
+          tdName.textContent = row.name;
 
-        const tdDate = document.createElement("td");
-        tdDate.className = "col-date";
-        const dateText = document.createTextNode(row.shortDate);
-        const weekdaySpan = document.createElement("span");
-        weekdaySpan.className = "weekday";
-        weekdaySpan.textContent = row.weekday;
-        tdDate.append(dateText, weekdaySpan);
+          const tdDate = document.createElement("td");
+          tdDate.className = "col-date";
+          const dateText = document.createTextNode(row.shortDate);
+          const weekdaySpan = document.createElement("span");
+          weekdaySpan.className = "weekday";
+          weekdaySpan.textContent = row.weekday;
+          tdDate.append(dateText, weekdaySpan);
 
-        const tdCheck = document.createElement("td");
-        tdCheck.className = "col-check";
-        const box = document.createElement("span");
-        box.className = "check-box";
-        box.setAttribute("aria-hidden", "true");
-        tdCheck.append(box);
+          const tdCheck = document.createElement("td");
+          tdCheck.className = "col-check";
+          const box = document.createElement("span");
+          box.className = "check-box";
+          box.setAttribute("aria-hidden", "true");
+          tdCheck.append(box);
 
-        tr.append(tdName, tdDate, tdCheck);
-        tbody.append(tr);
-      });
+          tr.append(tdName, tdDate, tdCheck);
+          tbody.append(tr);
+        });
 
-      table.append(thead, tbody);
-      els.previewContent.append(table);
+        table.append(thead, tbody);
+        return table;
+      }
+
+      for (let offset = 0; offset < rows.length; offset += ROWS_PER_PAGE) {
+        const chunk = rows.slice(offset, offset + ROWS_PER_PAGE);
+        const page = document.createElement("div");
+        page.className = "schedule-page";
+
+        const columns = document.createElement("div");
+        const isSingle = chunk.length === 1;
+        columns.className = isSingle ? "schedule-columns single" : "schedule-columns";
+
+        const colGroups = isSingle
+          ? [chunk]
+          : [
+              chunk.slice(0, Math.ceil(chunk.length / 2)),
+              chunk.slice(Math.ceil(chunk.length / 2)),
+            ];
+
+        colGroups.forEach((group) => {
+          const col = document.createElement("div");
+          col.className = "schedule-col";
+          col.append(createScheduleTable(group));
+          columns.append(col);
+        });
+
+        page.append(columns);
+        els.previewContent.append(page);
+      }
 
       els.summaryList.textContent = "";
       counts.forEach(({ name, count }) => {
