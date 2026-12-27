@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Escala Rotativa</title>
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --surface: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --border-strong: #111827;
+      --accent: #1f2937;
+      --accent-hover: #000000;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --chip-bg: #f3f4f6;
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .layout {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .panel h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .panel-subtitle {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="number"] {
+      width: 100%;
+      padding: 9px 11px;
+      font: inherit;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+    }
+
+    .add-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .add-row input {
+      flex: 1;
+    }
+
+    button {
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg);
+    }
+
+    .names-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .name-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      background: var(--chip-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    .name-item span {
+      overflow-wrap: anywhere;
+    }
+
+    .btn-remove {
+      background: transparent;
+      color: var(--muted);
+      padding: 2px 7px;
+      font-size: 1rem;
+      line-height: 1;
+      border-radius: 6px;
+    }
+
+    .btn-remove:hover {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .error {
+      font-size: 0.82rem;
+      color: var(--danger);
+      background: var(--danger-bg);
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin: 0;
+    }
+
+    .summary-box {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .summary-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .summary-header h2 {
+      margin: 0;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .summary-note {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .summary-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.88rem;
+    }
+
+    .summary-list li {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .summary-list li:last-child {
+      border-bottom: none;
+    }
+
+    .summary-count {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    .sheet-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sheet {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 36px 40px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      min-height: 420px;
+    }
+
+    .sheet-header {
+      border-bottom: 2px solid var(--border-strong);
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .sheet-title {
+      margin: 0;
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      overflow-wrap: anywhere;
+    }
+
+    .sheet-meta {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .schedule-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.96rem;
+    }
+
+    .schedule-table thead {
+      display: table-header-group;
+    }
+
+    .schedule-table th {
+      text-align: left;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      padding: 8px 12px;
+      border-bottom: 1.5px solid var(--border-strong);
+    }
+
+    .schedule-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #d1d5db;
+      vertical-align: middle;
+    }
+
+    .schedule-table tr {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .col-name {
+      width: 56%;
+      font-weight: 500;
+    }
+
+    .col-date {
+      width: 30%;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .weekday {
+      color: var(--muted);
+      margin-left: 6px;
+      font-size: 0.88em;
+    }
+
+    .col-check {
+      width: 14%;
+      text-align: center;
+    }
+
+    .check-box {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 1.6px solid var(--border-strong);
+      border-radius: 3px;
+      vertical-align: middle;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 64px 20px;
+      font-size: 0.95rem;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .actions .btn-primary {
+      width: 100%;
+    }
+
+    @media (max-width: 820px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sheet {
+        padding: 24px 18px;
+      }
+
+      .sheet-meta {
+        text-align: left;
+      }
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 14mm;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .layout {
+        display: block;
+        max-width: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      .sheet {
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        padding: 0;
+        min-height: 0;
+      }
+
+      .sheet-header {
+        margin-bottom: 14px;
+      }
+
+      .sheet-meta {
+        color: #374151;
+      }
+
+      .schedule-table th {
+        color: #111827;
+      }
+
+      .weekday {
+        color: #374151;
+      }
+
+      .schedule-table td {
+        padding: 9px 10px;
+        border-bottom-color: #9ca3af;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="layout">
+    <section class="panel no-print" aria-label="Configuração da escala">
+      <div>
+        <h1>Escala Rotativa</h1>
+        <p class="panel-subtitle">Salvo automaticamente neste navegador.</p>
+      </div>
+
+      <div class="field">
+        <label for="sheet-title">Título da folha</label>
+        <input id="sheet-title" type="text" placeholder="Ex.: Escala do Lixo" maxlength="80">
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="start-date">Data inicial</label>
+          <input id="start-date" type="date">
+        </div>
+        <div class="field">
+          <label for="end-date">Data final</label>
+          <input id="end-date" type="date">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="interval-days">Rotacionar a cada (dias)</label>
+        <input id="interval-days" type="number" min="1" max="365" step="1" value="1">
+      </div>
+
+      <div class="field">
+        <label for="name-input">Nomes na rotação</label>
+        <form id="name-form" class="add-row">
+          <input id="name-input" type="text" placeholder="Digite um nome" maxlength="60" autocomplete="off">
+          <button type="submit" class="btn-secondary">Adicionar</button>
+        </form>
+        <p id="name-error" class="error" hidden></p>
+        <ul id="names-list" class="names-list" aria-label="Lista de nomes"></ul>
+        <p id="names-empty" class="hint">Nenhum nome adicionado ainda.</p>
+      </div>
+
+      <p id="schedule-error" class="error" hidden></p>
+
+      <div class="actions">
+        <button id="print-btn" type="button" class="btn-primary">Imprimir folha</button>
+      </div>
+
+      <div id="summary-box" class="summary-box" hidden>
+        <div class="summary-header">
+          <h2>Resumo</h2>
+          <span class="summary-note">Não sai na impressão</span>
+        </div>
+        <ul id="summary-list" class="summary-list"></ul>
+        <p id="summary-total" class="hint"></p>
+      </div>
+    </section>
+
+    <section class="sheet-wrapper" aria-label="Pré-visualização da folha">
+      <article class="sheet">
+        <header class="sheet-header">
+          <h2 id="preview-title" class="sheet-title">Escala do Lixo</h2>
+          <p id="preview-meta" class="sheet-meta"></p>
+        </header>
+        <div id="preview-content"></div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "trash-tracker:v1";
+    const MAX_ROWS = 500;
+    const weekdayFormatter = new Intl.DateTimeFormat("pt-BR", { weekday: "short" });
+
+    function parseLocalDate(isoDate) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate || "")) return null;
+      const [year, month, day] = isoDate.split("-").map(Number);
+      // Noon local avoids DST midnight shifts when incrementing calendar days.
+      const date = new Date(year, month - 1, day, 12, 0, 0, 0);
+      if (
+        date.getFullYear() !== year ||
+        date.getMonth() !== month - 1 ||
+        date.getDate() !== day
+      ) {
+        return null;
+      }
+      return date;
+    }
+
+    function toIsoDate(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatShortDate(date) {
+      const d = String(date.getDate()).padStart(2, "0");
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      return `${d}/${m}`;
+    }
+
+    function formatFullDate(date) {
+      return `${formatShortDate(date)}/${date.getFullYear()}`;
+    }
+
+    function formatShortWeekday(date) {
+      return weekdayFormatter.format(date).replace(/\.$/, "").toLowerCase();
+    }
+
+    function generateSchedule({ names, startDate, endDate, intervalDays }) {
+      const start = parseLocalDate(startDate);
+      const end = parseLocalDate(endDate);
+      const step = Number(intervalDays);
+
+      if (!start || !end) {
+        return { error: "Informe uma data inicial e uma data final válidas.", rows: [], counts: [] };
+      }
+      if (end < start) {
+        return { error: "A data final deve ser igual ou posterior à data inicial.", rows: [], counts: [] };
+      }
+      if (!Number.isInteger(step) || step < 1 || step > 365) {
+        return { error: "O intervalo deve ser um número inteiro entre 1 e 365 dias.", rows: [], counts: [] };
+      }
+      if (!names.length) {
+        return { error: null, rows: [], counts: [] };
+      }
+
+      const rows = [];
+      const countMap = new Map(names.map((name) => [name, 0]));
+      const cursor = new Date(start.getTime());
+
+      while (cursor <= end) {
+        if (rows.length >= MAX_ROWS) {
+          return {
+            error: `Período muito grande (limite de ${MAX_ROWS} linhas). Reduza o intervalo de datas ou aumente os dias de rotação.`,
+            rows: [],
+            counts: [],
+          };
+        }
+        const name = names[rows.length % names.length];
+        rows.push({
+          name,
+          shortDate: formatShortDate(cursor),
+          weekday: formatShortWeekday(cursor),
+        });
+        countMap.set(name, (countMap.get(name) || 0) + 1);
+        cursor.setDate(cursor.getDate() + step);
+      }
+
+      const counts = names.map((name) => ({ name, count: countMap.get(name) || 0 }));
+      return { error: null, rows, counts };
+    }
+
+    function defaultState() {
+      const today = new Date();
+      today.setHours(12, 0, 0, 0);
+      const end = new Date(today.getTime());
+      end.setDate(end.getDate() + 29);
+      return {
+        title: "Escala do Lixo",
+        startDate: toIsoDate(today),
+        endDate: toIsoDate(end),
+        intervalDays: 2,
+        names: [],
+      };
+    }
+
+    function loadState() {
+      const fallback = defaultState();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") return fallback;
+        return {
+          title: typeof parsed.title === "string" ? parsed.title : fallback.title,
+          startDate: parseLocalDate(parsed.startDate) ? parsed.startDate : fallback.startDate,
+          endDate: parseLocalDate(parsed.endDate) ? parsed.endDate : fallback.endDate,
+          intervalDays:
+            Number.isInteger(Number(parsed.intervalDays)) && Number(parsed.intervalDays) >= 1
+              ? Number(parsed.intervalDays)
+              : fallback.intervalDays,
+          names: Array.isArray(parsed.names)
+            ? parsed.names.filter((n) => typeof n === "string" && n.trim()).map((n) => n.trim())
+            : [],
+        };
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        // Ignore storage quota or privacy-mode errors without breaking the UI.
+      }
+    }
+
+    const state = loadState();
+
+    const els = {
+      titleInput: document.getElementById("sheet-title"),
+      startInput: document.getElementById("start-date"),
+      endInput: document.getElementById("end-date"),
+      intervalInput: document.getElementById("interval-days"),
+      nameForm: document.getElementById("name-form"),
+      nameInput: document.getElementById("name-input"),
+      nameError: document.getElementById("name-error"),
+      namesList: document.getElementById("names-list"),
+      namesEmpty: document.getElementById("names-empty"),
+      scheduleError: document.getElementById("schedule-error"),
+      printBtn: document.getElementById("print-btn"),
+      summaryBox: document.getElementById("summary-box"),
+      summaryList: document.getElementById("summary-list"),
+      summaryTotal: document.getElementById("summary-total"),
+      previewTitle: document.getElementById("preview-title"),
+      previewMeta: document.getElementById("preview-meta"),
+      previewContent: document.getElementById("preview-content"),
+    };
+
+    function showNameError(message) {
+      els.nameError.textContent = message || "";
+      els.nameError.hidden = !message;
+    }
+
+    function renderNames() {
+      els.namesList.textContent = "";
+      els.namesEmpty.hidden = state.names.length > 0;
+
+      state.names.forEach((name, index) => {
+        const li = document.createElement("li");
+        li.className = "name-item";
+
+        const span = document.createElement("span");
+        span.textContent = name;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-remove";
+        btn.textContent = "×";
+        btn.setAttribute("aria-label", `Remover ${name}`);
+        btn.addEventListener("click", () => {
+          state.names.splice(index, 1);
+          showNameError("");
+          saveState();
+          render();
+        });
+
+        li.append(span, btn);
+        els.namesList.append(li);
+      });
+    }
+
+    function renderSchedule() {
+      const displayTitle = state.title.trim() || "Escala Rotativa";
+      els.previewTitle.textContent = displayTitle;
+      document.title = displayTitle;
+
+      const start = parseLocalDate(state.startDate);
+      const end = parseLocalDate(state.endDate);
+      const step = Number(state.intervalDays);
+
+      if (start && end && end >= start && Number.isInteger(step) && step >= 1) {
+        const freq = step === 1 ? "todos os dias" : `a cada ${step} dias`;
+        els.previewMeta.textContent = `${formatFullDate(start)} a ${formatFullDate(end)} · ${freq}`;
+      } else {
+        els.previewMeta.textContent = "";
+      }
+
+      const { error, rows, counts } = generateSchedule(state);
+
+      els.scheduleError.textContent = error || "";
+      els.scheduleError.hidden = !error;
+      els.printBtn.disabled = Boolean(error) || rows.length === 0;
+
+      els.previewContent.textContent = "";
+
+      if (error || rows.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "empty-state";
+        empty.textContent = error
+          ? "Ajuste os dados ao lado para gerar a escala."
+          : "Adicione pelo menos um nome para gerar a folha de escala.";
+        els.previewContent.append(empty);
+        els.summaryBox.hidden = true;
+        return;
+      }
+
+      const table = document.createElement("table");
+      table.className = "schedule-table";
+
+      const thead = document.createElement("thead");
+      const headerRow = document.createElement("tr");
+      [
+        { text: "Nome", className: "col-name" },
+        { text: "Data", className: "col-date" },
+        { text: "Check", className: "col-check" },
+      ].forEach(({ text, className }) => {
+        const th = document.createElement("th");
+        th.className = className;
+        th.scope = "col";
+        th.textContent = text;
+        headerRow.append(th);
+      });
+      thead.append(headerRow);
+
+      const tbody = document.createElement("tbody");
+      rows.forEach((row) => {
+        const tr = document.createElement("tr");
+
+        const tdName = document.createElement("td");
+        tdName.className = "col-name";
+        tdName.textContent = row.name;
+
+        const tdDate = document.createElement("td");
+        tdDate.className = "col-date";
+        const dateText = document.createTextNode(row.shortDate);
+        const weekdaySpan = document.createElement("span");
+        weekdaySpan.className = "weekday";
+        weekdaySpan.textContent = row.weekday;
+        tdDate.append(dateText, weekdaySpan);
+
+        const tdCheck = document.createElement("td");
+        tdCheck.className = "col-check";
+        const box = document.createElement("span");
+        box.className = "check-box";
+        box.setAttribute("aria-hidden", "true");
+        tdCheck.append(box);
+
+        tr.append(tdName, tdDate, tdCheck);
+        tbody.append(tr);
+      });
+
+      table.append(thead, tbody);
+      els.previewContent.append(table);
+
+      els.summaryList.textContent = "";
+      counts.forEach(({ name, count }) => {
+        const li = document.createElement("li");
+        const label = document.createElement("span");
+        label.textContent = name;
+        const badge = document.createElement("span");
+        badge.className = "summary-count";
+        badge.textContent = count === 1 ? "1 vez" : `${count} vezes`;
+        li.append(label, badge);
+        els.summaryList.append(li);
+      });
+      els.summaryTotal.textContent = `Total no período: ${rows.length} ${rows.length === 1 ? "ocorrência" : "ocorrências"}`;
+      els.summaryBox.hidden = false;
+    }
+
+    function render() {
+      renderNames();
+      renderSchedule();
+    }
+
+    els.titleInput.value = state.title;
+    els.startInput.value = state.startDate;
+    els.endInput.value = state.endDate;
+    els.intervalInput.value = String(state.intervalDays);
+
+    els.titleInput.addEventListener("input", () => {
+      state.title = els.titleInput.value;
+      saveState();
+      renderSchedule();
+    });
+
+    els.startInput.addEventListener("input", () => {
+      state.startDate = els.startInput.value;
+      saveState();
+      renderSchedule();
+    });
+
+    els.endInput.addEventListener("input", () => {
+      state.endDate = els.endInput.value;
+      saveState();
+      renderSchedule();
+    });
+
+    els.intervalInput.addEventListener("input", () => {
+      state.intervalDays = els.intervalInput.value === "" ? "" : Number(els.intervalInput.value);
+      saveState();
+      renderSchedule();
+    });
+
+    els.nameForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const name = els.nameInput.value.trim();
+      if (!name) {
+        showNameError("Digite um nome antes de adicionar.");
+        return;
+      }
+      const exists = state.names.some((n) => n.toLocaleLowerCase("pt-BR") === name.toLocaleLowerCase("pt-BR"));
+      if (exists) {
+        showNameError("Esse nome já está na lista.");
+        return;
+      }
+      state.names.push(name);
+      els.nameInput.value = "";
+      showNameError("");
+      saveState();
+      render();
+      els.nameInput.focus();
+    });
+
+    els.printBtn.addEventListener("click", () => {
+      if (!els.printBtn.disabled) {
+        window.print();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
